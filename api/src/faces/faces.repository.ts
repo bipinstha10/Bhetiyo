@@ -1,4 +1,4 @@
-import { and, cosineDistance, eq, gte, lte, min, sql } from "drizzle-orm";
+import { and, cosineDistance, eq, gte, lt, lte, min, sql } from "drizzle-orm";
 import type { Database } from "../db.ts";
 import type { FacesRepository } from "./faces.interface.ts";
 import { faces } from "./faces.model.ts";
@@ -39,6 +39,14 @@ export function createFacesRepository(database: Database): FacesRepository {
         .orderBy(min(distance));
 
       return matches.map((match) => match.photoId);
+    },
+
+    async deleteExpired() {
+      const result = await database
+        .delete(faces)
+        .where(lt(faces.deleteAfter, sql`current_date`));
+
+      return result.rowCount ?? 0;
     },
   };
 }

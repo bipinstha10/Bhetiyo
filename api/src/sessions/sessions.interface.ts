@@ -10,4 +10,5 @@ export interface SessionsRepository {
   create(session: NewSession): Promise<void>;
   findUser(tokenHash: string): Promise<PublicUser | null>;
   delete(tokenHash: string): Promise<void>;
+  deleteExpired(): Promise<number>;
 }

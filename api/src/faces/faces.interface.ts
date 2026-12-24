@@ -14,6 +14,7 @@ export interface FacesRepository {
     face: Embedding,
     maxDistance: number,
   ): Promise<string[]>;
+  deleteExpired(): Promise<number>;
 }
 
 export interface FaceFinder {

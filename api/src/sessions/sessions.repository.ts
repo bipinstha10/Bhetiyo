@@ -1,7 +1,7 @@
 import type { Database } from "../db.ts";
 import type { SessionsRepository } from "./sessions.interface.ts";
 import { sessions } from "./sessions.model.ts";
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, eq, gt, lte, sql } from "drizzle-orm";
 import { users } from "../users/users.model.ts";
 
 export function createSessionsRepository(
@@ -29,6 +29,14 @@ export function createSessionsRepository(
 
     async delete(tokenHash) {
       await database.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
+    },
+
+    async deleteExpired() {
+      const result = await database
+        .delete(sessions)
+        .where(lte(sessions.expiresAt, sql`now()`));
+
+      return result.rowCount ?? 0;
     },
   };
 }
