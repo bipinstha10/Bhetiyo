@@ -1,3 +1,7 @@
 .env
 node_modules/
 storage/
+.venv/
+__pycache__/
+face-service/models/
+face-service/test-photos/
