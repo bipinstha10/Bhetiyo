@@ -18,6 +18,7 @@ import { createEventsRepository } from "./events/events.repository.ts";
 import { createEventsService } from "./events/events.service.ts";
 import { createFacesRepository } from "./faces/faces.repository.ts";
 import { createHttpFaceFinder } from "./faces/http-face-finder.ts";
+import { redis } from "./redis.ts";
 import { createSearchService } from "./search/search.service.ts";
 import { createDiskPhotoStorage } from "./photos/disk-photo-storage.ts";
 import { createPhotoLinks } from "./photos/photo-links.ts";
@@ -40,7 +41,7 @@ const searchService = createSearchService(
   createFacesRepository(db),
 );
 
-const app = buildApp({
+const app = await buildApp({
   authService,
   healthService,
   sessionsService,
@@ -49,6 +50,7 @@ const app = buildApp({
   photosService,
   searchService,
   photoLinks: createPhotoLinks(PHOTO_LINK_SECRET),
+  rateLimitRedis: redis,
 });
 
 try {

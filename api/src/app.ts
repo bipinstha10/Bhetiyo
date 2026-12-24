@@ -19,6 +19,14 @@ import {
 } from "./auth/auth.schema.ts";
 import cookie from "@fastify/cookie";
 import multipart from "@fastify/multipart";
+import rateLimit from "@fastify/rate-limit";
+import type { Redis } from "ioredis";
+import {
+  createRateLimitOptions,
+  loginRateLimit,
+  searchRateLimit,
+  signupRateLimit,
+} from "./rate-limits.ts";
 import {
   EVENT_GUEST_LINK_PATH,
   EVENT_PATH,
@@ -77,9 +85,10 @@ interface AppDependencies {
   photosService: PhotosService;
   searchService: SearchService;
   photoLinks: PhotoLinks;
+  rateLimitRedis?: Redis;
 }
 
-export function buildApp({
+export async function buildApp({
   authService,
   healthService,
   sessionsService,
@@ -88,6 +97,7 @@ export function buildApp({
   photosService,
   searchService,
   photoLinks,
+  rateLimitRedis,
 }: AppDependencies) {
   const app = Fastify();
 
@@ -99,17 +109,20 @@ export function buildApp({
   app.decorateRequest("user", null);
   app.setErrorHandler(handleError);
 
+  // Must finish loading first, or the routes below would have no limits.
+  await app.register(rateLimit, createRateLimitOptions(rateLimitRedis));
+
   app.get(HEALTH_PATH, createHealthHandler(healthService));
 
   app.post<{ Body: Credentials }>(
     SIGNUP_PATH,
-    { schema: signupSchema },
+    { schema: signupSchema, config: { rateLimit: signupRateLimit } },
     createSignupHandler(authService),
   );
 
   app.post<{ Body: Credentials }>(
     LOGIN_PATH,
-    { schema: loginSchema },
+    { schema: loginSchema, config: { rateLimit: loginRateLimit } },
     createLoginHandler({ authService, sessionsService, cookieSecure }),
   );
 
@@ -155,7 +168,7 @@ export function buildApp({
 
   app.post<{ Params: GuestParams; Querystring: SearchQuery }>(
     GUEST_SEARCH_PATH,
-    { schema: guestParamsSchema },
+    { schema: guestParamsSchema, config: { rateLimit: searchRateLimit } },
     createSearchHandler(eventsService, searchService, photoLinks),
   );
 

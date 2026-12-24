@@ -9,6 +9,7 @@ export const HTTP_STATUS = {
   conflict: 409,
   unsupportedMediaType: 415,
   unprocessableContent: 422,
+  tooManyRequests: 429,
   serviceUnavailable: 503,
   internalServerError: 500,
 } as const;

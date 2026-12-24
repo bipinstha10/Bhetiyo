@@ -1,11 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { PublicUser, UsersRepository } from "../users/users.interface.ts";
 import type { Credentials } from "./auth.schema.ts";
+import { normalizeEmail } from "./normalize-email.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
-
-function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
 
 export async function createAuthService(usersRepository: UsersRepository) {
   // Unknown emails are checked against this, so they take as long as real ones.

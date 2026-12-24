@@ -35,7 +35,7 @@ function buildFailingApp() {
 it("hides internal error details from the client", async (t) => {
   const log = t.mock.method(console, "error", () => {});
 
-  const response = await buildFailingApp().inject({
+  const response = await (await buildFailingApp()).inject({
     method: "POST",
     url: SIGNUP_PATH,
     payload: { email: "test@example.com", password: "a-long-test-password" },
@@ -50,7 +50,7 @@ it("hides internal error details from the client", async (t) => {
 });
 
 it("still explains invalid input", async () => {
-  const response = await buildFailingApp().inject({
+  const response = await (await buildFailingApp()).inject({
     method: "POST",
     url: SIGNUP_PATH,
     payload: { email: "test@example.com", password: "short" },
