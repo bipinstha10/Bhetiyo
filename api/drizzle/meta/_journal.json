@@ -15,6 +15,13 @@
       "when": 1798115814651,
       "tag": "0001_shiny_vivisector",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798121768506,
+      "tag": "0002_slow_la_nuit",
+      "breakpoints": true
     }
   ]
 }

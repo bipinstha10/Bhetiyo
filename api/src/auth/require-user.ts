@@ -25,3 +25,13 @@ export function createRequireUser(sessionsService: SessionsService) {
     request.user = user;
   };
 }
+
+export function getCurrentUser(request: {
+  user: PublicUser | null;
+}): PublicUser {
+  if (!request.user) {
+    throw new Error("This route is missing the requireUser check");
+  }
+
+  return request.user;
+}

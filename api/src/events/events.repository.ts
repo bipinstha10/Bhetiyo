@@ -1,0 +1,41 @@
+import { and, desc, eq } from "drizzle-orm";
+import type { Database } from "../db.ts";
+import type { EventsRepository } from "./events.interface.ts";
+import { events } from "./events.model.ts";
+
+const eventColumns = {
+  id: events.id,
+  name: events.name,
+  date: events.date,
+};
+
+export function createEventsRepository(database: Database): EventsRepository {
+  return {
+    async create(event) {
+      const [created] = await database
+        .insert(events)
+        .values(event)
+        .returning(eventColumns);
+
+      return created;
+    },
+
+    async listByOwner(ownerId) {
+      return database
+        .select(eventColumns)
+        .from(events)
+        .where(eq(events.ownerId, ownerId))
+        .orderBy(desc(events.date), desc(events.createdAt));
+    },
+
+    async findOwned(ownerId, eventId) {
+      const [found] = await database
+        .select(eventColumns)
+        .from(events)
+        .where(and(eq(events.id, eventId), eq(events.ownerId, ownerId)))
+        .limit(1);
+
+      return found ?? null;
+    },
+  };
+}

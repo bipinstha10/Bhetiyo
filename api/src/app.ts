@@ -18,6 +18,20 @@ import {
   type Credentials,
 } from "./auth/auth.schema.ts";
 import cookie from "@fastify/cookie";
+import { EVENT_PATH, EVENTS_PATH } from "./events/events.constants.ts";
+import {
+  createCreateEventHandler,
+  createGetEventHandler,
+  createListEventsHandler,
+} from "./events/events.handler.ts";
+import { handleError } from "./error-handler.ts";
+import type { EventDetails } from "./events/events.interface.ts";
+import {
+  createEventSchema,
+  eventParamsSchema,
+  type EventParams,
+} from "./events/events.schema.ts";
+import type { EventsService } from "./events/events.service.ts";
 import type { SessionsService } from "./sessions/sessions.service.ts";
 import type { AuthService } from "./auth/auth.service.ts";
 import { HEALTH_PATH } from "./health/health.constants.ts";
@@ -29,6 +43,7 @@ interface AppDependencies {
   healthService: HealthService;
   sessionsService: SessionsService;
   cookieSecure: boolean;
+  eventsService: EventsService;
 }
 
 export function buildApp({
@@ -36,6 +51,7 @@ export function buildApp({
   healthService,
   sessionsService,
   cookieSecure,
+  eventsService,
 }: AppDependencies) {
   const app = Fastify();
 
@@ -43,6 +59,7 @@ export function buildApp({
 
   app.register(cookie);
   app.decorateRequest("user", null);
+  app.setErrorHandler(handleError);
 
   app.get(HEALTH_PATH, createHealthHandler(healthService));
 
@@ -61,6 +78,24 @@ export function buildApp({
   app.get(ME_PATH, { preHandler: requireUser }, createMeHandler());
 
   app.post(LOGOUT_PATH, createLogoutHandler(sessionsService));
+
+  app.post<{ Body: EventDetails }>(
+    EVENTS_PATH,
+    { schema: createEventSchema, preHandler: requireUser },
+    createCreateEventHandler(eventsService),
+  );
+
+  app.get(
+    EVENTS_PATH,
+    { preHandler: requireUser },
+    createListEventsHandler(eventsService),
+  );
+
+  app.get<{ Params: EventParams }>(
+    EVENT_PATH,
+    { schema: eventParamsSchema, preHandler: requireUser },
+    createGetEventHandler(eventsService),
+  );
 
   return app;
 }

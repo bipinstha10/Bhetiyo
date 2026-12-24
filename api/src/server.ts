@@ -7,16 +7,20 @@ import { createAuthService } from "./auth/auth.service.ts";
 import { createUsersRepository } from "./users/users.repository.ts";
 import { createSessionsRepository } from "./sessions/sessions.repository.ts";
 import { createSessionsService } from "./sessions/sessions.service.ts";
+import { createEventsRepository } from "./events/events.repository.ts";
+import { createEventsService } from "./events/events.service.ts";
 
 const healthService = createHealthService(createHealthRepository(db));
 const authService = await createAuthService(createUsersRepository(db));
 const sessionsService = createSessionsService(createSessionsRepository(db));
+const eventsService = createEventsService(createEventsRepository(db));
 
 const app = buildApp({
   authService,
   healthService,
   sessionsService,
   cookieSecure: COOKIE_SECURE,
+  eventsService,
 });
 
 try {
