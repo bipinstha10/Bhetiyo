@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test \"src/**/*.test.ts\"",
     "dev": "node --watch --env-file=../.env src/server.ts",
     "typecheck": "tsc",
     "db:generate": "node --env-file=../.env node_modules/drizzle-kit/bin.cjs generate",

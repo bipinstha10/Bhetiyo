@@ -3,9 +3,12 @@ import { API_PORT } from "./config.ts";
 import { db } from "./db.ts";
 import { createHealthRepository } from "./health/health.repository.ts";
 import { createHealthService } from "./health/health.service.ts";
+import { createAuthService } from "./auth/auth.service.ts";
+import { createUsersRepository } from "./users/users.repository.ts";
 
 const healthService = createHealthService(createHealthRepository(db));
-const app = buildApp({ healthService });
+const authService = await createAuthService(createUsersRepository(db));
+const app = buildApp({ authService, healthService });
 
 try {
   await app.listen({

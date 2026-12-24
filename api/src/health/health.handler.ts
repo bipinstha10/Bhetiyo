@@ -1,5 +1,6 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { HEALTH_STATUS, HTTP_STATUS } from "./health.constants.ts";
+import { HEALTH_STATUS } from "./health.constants.ts";
+import { HTTP_STATUS } from "../http.constants.ts";
 import type { HealthService } from "./health.service.ts";
 
 export function createHealthHandler(service: HealthService) {
