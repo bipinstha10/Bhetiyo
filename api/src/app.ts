@@ -18,6 +18,7 @@ import {
   type Credentials,
 } from "./auth/auth.schema.ts";
 import cookie from "@fastify/cookie";
+import multipart from "@fastify/multipart";
 import { EVENT_PATH, EVENTS_PATH } from "./events/events.constants.ts";
 import {
   createCreateEventHandler,
@@ -32,6 +33,10 @@ import {
   type EventParams,
 } from "./events/events.schema.ts";
 import type { EventsService } from "./events/events.service.ts";
+import { createRequireOwnedEvent } from "./events/require-owned-event.ts";
+import { EVENT_PHOTOS_PATH, PHOTO_MAX_BYTES } from "./photos/photos.constants.ts";
+import { createUploadPhotoHandler } from "./photos/photos.handler.ts";
+import type { PhotosService } from "./photos/photos.service.ts";
 import type { SessionsService } from "./sessions/sessions.service.ts";
 import type { AuthService } from "./auth/auth.service.ts";
 import { HEALTH_PATH } from "./health/health.constants.ts";
@@ -44,6 +49,7 @@ interface AppDependencies {
   sessionsService: SessionsService;
   cookieSecure: boolean;
   eventsService: EventsService;
+  photosService: PhotosService;
 }
 
 export function buildApp({
@@ -52,12 +58,15 @@ export function buildApp({
   sessionsService,
   cookieSecure,
   eventsService,
+  photosService,
 }: AppDependencies) {
   const app = Fastify();
 
   const requireUser = createRequireUser(sessionsService);
+  const requireOwnedEvent = createRequireOwnedEvent(eventsService);
 
   app.register(cookie);
+  app.register(multipart, { limits: { fileSize: PHOTO_MAX_BYTES, files: 1 } });
   app.decorateRequest("user", null);
   app.setErrorHandler(handleError);
 
@@ -95,6 +104,12 @@ export function buildApp({
     EVENT_PATH,
     { schema: eventParamsSchema, preHandler: requireUser },
     createGetEventHandler(eventsService),
+  );
+
+  app.post<{ Params: EventParams }>(
+    EVENT_PHOTOS_PATH,
+    { schema: eventParamsSchema, preHandler: [requireUser, requireOwnedEvent] },
+    createUploadPhotoHandler(photosService),
   );
 
   return app;

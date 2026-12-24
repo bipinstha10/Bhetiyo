@@ -1,0 +1,50 @@
+import { createHash, randomUUID } from "node:crypto";
+import { isJpeg } from "./jpeg.ts";
+import { PHOTO_EXTENSION } from "./photos.constants.ts";
+import type {
+  PhotosRepository,
+  PhotoStorage,
+  UploadResult,
+} from "./photos.interface.ts";
+
+export function createPhotosService(
+  repository: PhotosRepository,
+  storage: PhotoStorage,
+) {
+  return {
+    async upload(eventId: string, data: Buffer): Promise<UploadResult> {
+      if (!isJpeg(data)) {
+        return { status: "notJpeg" };
+      }
+
+      const id = randomUUID();
+      const key = `${eventId}/${id}${PHOTO_EXTENSION}`;
+      let recorded = false;
+
+      try {
+        await storage.save(key, data);
+
+        const photo = await repository.create({
+          id,
+          eventId,
+          sha256: createHash("sha256").update(data).digest("hex"),
+          sizeBytes: data.length,
+        });
+
+        if (!photo) {
+          return { status: "duplicate" };
+        }
+
+        recorded = true;
+
+        return { status: "created", photo };
+      } finally {
+        if (!recorded) {
+          await storage.delete(key);
+        }
+      }
+    },
+  };
+}
+
+export type PhotosService = ReturnType<typeof createPhotosService>;

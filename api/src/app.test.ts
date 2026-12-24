@@ -16,6 +16,7 @@ function buildFailingApp() {
   return buildApp({
     authService: { signUp: fail, logIn: fail },
     eventsService: { create: fail, list: fail, get: fail },
+    photosService: { upload: fail },
     healthService: { isHealthy: fail },
     sessionsService: { start: fail, getUser: fail, end: fail },
     cookieSecure: false,

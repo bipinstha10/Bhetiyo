@@ -1,3 +1,5 @@
+import { resolve } from "node:path";
+
 const apiPort = process.env.API_PORT;
 
 if (!apiPort) {
@@ -51,3 +53,5 @@ if (cookieSecure !== "true" && cookieSecure !== "false") {
 }
 
 export const COOKIE_SECURE = cookieSecure === "true";
+
+export const PHOTO_STORAGE_DIR = resolve(requiredEnv("PHOTO_STORAGE_DIR"));

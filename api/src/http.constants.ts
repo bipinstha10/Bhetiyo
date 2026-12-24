@@ -6,6 +6,7 @@ export const HTTP_STATUS = {
   unauthorized: 401,
   notFound: 404,
   conflict: 409,
+  unsupportedMediaType: 415,
   serviceUnavailable: 503,
   internalServerError: 500,
 } as const;
