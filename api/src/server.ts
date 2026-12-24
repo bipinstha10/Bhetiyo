@@ -3,6 +3,7 @@ import {
   API_PORT,
   COOKIE_SECURE,
   FACE_SERVICE_URL,
+  PHOTO_LINK_SECRET,
   PHOTO_STORAGE_DIR,
   REDIS,
 } from "./config.ts";
@@ -19,6 +20,7 @@ import { createFacesRepository } from "./faces/faces.repository.ts";
 import { createHttpFaceFinder } from "./faces/http-face-finder.ts";
 import { createSearchService } from "./search/search.service.ts";
 import { createDiskPhotoStorage } from "./photos/disk-photo-storage.ts";
+import { createPhotoLinks } from "./photos/photo-links.ts";
 import { createPhotoQueue } from "./photos/photo-queue.ts";
 import { createPhotosRepository } from "./photos/photos.repository.ts";
 import { createPhotosService } from "./photos/photos.service.ts";
@@ -46,6 +48,7 @@ const app = buildApp({
   eventsService,
   photosService,
   searchService,
+  photoLinks: createPhotoLinks(PHOTO_LINK_SECRET),
 });
 
 try {

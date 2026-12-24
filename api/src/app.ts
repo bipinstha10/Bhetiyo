@@ -43,8 +43,21 @@ import {
 } from "./events/events.schema.ts";
 import type { EventsService } from "./events/events.service.ts";
 import { createRequireOwnedEvent } from "./events/require-owned-event.ts";
-import { EVENT_PHOTOS_PATH, PHOTO_MAX_BYTES } from "./photos/photos.constants.ts";
-import { createUploadPhotoHandler } from "./photos/photos.handler.ts";
+import type { PhotoLinks } from "./photos/photo-links.ts";
+import {
+  EVENT_PHOTOS_PATH,
+  PHOTO_FILE_PATH,
+  PHOTO_MAX_BYTES,
+} from "./photos/photos.constants.ts";
+import {
+  createGetPhotoFileHandler,
+  createUploadPhotoHandler,
+} from "./photos/photos.handler.ts";
+import {
+  photoFileSchema,
+  type PhotoFileParams,
+  type PhotoFileQuery,
+} from "./photos/photos.schema.ts";
 import type { PhotosService } from "./photos/photos.service.ts";
 import type { SessionsService } from "./sessions/sessions.service.ts";
 import type { AuthService } from "./auth/auth.service.ts";
@@ -63,6 +76,7 @@ interface AppDependencies {
   eventsService: EventsService;
   photosService: PhotosService;
   searchService: SearchService;
+  photoLinks: PhotoLinks;
 }
 
 export function buildApp({
@@ -73,6 +87,7 @@ export function buildApp({
   eventsService,
   photosService,
   searchService,
+  photoLinks,
 }: AppDependencies) {
   const app = Fastify();
 
@@ -141,7 +156,13 @@ export function buildApp({
   app.post<{ Params: GuestParams; Querystring: SearchQuery }>(
     GUEST_SEARCH_PATH,
     { schema: guestParamsSchema },
-    createSearchHandler(eventsService, searchService),
+    createSearchHandler(eventsService, searchService, photoLinks),
+  );
+
+  app.get<{ Params: PhotoFileParams; Querystring: PhotoFileQuery }>(
+    PHOTO_FILE_PATH,
+    { schema: photoFileSchema },
+    createGetPhotoFileHandler(photosService, photoLinks),
   );
 
   return app;

@@ -1,8 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isJpeg } from "./jpeg.ts";
-import { originalKey } from "./photo-keys.ts";
+import { originalKey, previewKey } from "./photo-keys.ts";
 import type {
   PhotoQueue,
+  PhotoSize,
   PhotosRepository,
   PhotoStorage,
   UploadResult,
@@ -55,6 +56,18 @@ export function createPhotosService(
           await storage.delete(key);
         }
       }
+    },
+
+    async getFile(photoId: string, size: PhotoSize): Promise<Buffer | null> {
+      const photo = await repository.find(photoId);
+
+      if (photo?.status !== "ready") {
+        return null;
+      }
+
+      const keyFor = size === "original" ? originalKey : previewKey;
+
+      return storage.read(keyFor(photo.eventId, photo.id));
     },
   };
 }

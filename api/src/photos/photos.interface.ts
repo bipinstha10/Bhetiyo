@@ -1,6 +1,7 @@
-import type { PHOTO_STATUSES } from "./photos.constants.ts";
+import type { PHOTO_SIZES, PHOTO_STATUSES } from "./photos.constants.ts";
 
 export type PhotoStatus = (typeof PHOTO_STATUSES)[number];
+export type PhotoSize = (typeof PHOTO_SIZES)[number];
 
 export interface NewPhoto {
   id: string;

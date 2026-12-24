@@ -1,5 +1,7 @@
 import { resolve } from "node:path";
 
+const SECRET_MIN_LENGTH = 32;
+
 function requiredEnv(name: string): string {
   const value = process.env[name];
 
@@ -46,3 +48,11 @@ export const COOKIE_SECURE = cookieSecure === "true";
 export const PHOTO_STORAGE_DIR = resolve(requiredEnv("PHOTO_STORAGE_DIR"));
 
 export const FACE_SERVICE_URL = requiredEnv("FACE_SERVICE_URL");
+
+export const PHOTO_LINK_SECRET = requiredEnv("PHOTO_LINK_SECRET");
+
+if (PHOTO_LINK_SECRET.length < SECRET_MIN_LENGTH) {
+  throw new Error(
+    `PHOTO_LINK_SECRET must have at least ${SECRET_MIN_LENGTH} characters`,
+  );
+}

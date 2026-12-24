@@ -47,7 +47,9 @@ function setUp(findFaces: () => Promise<Embedding[]> = async () => [FACE]) {
   app.register(multipart);
   app.post<{ Params: GuestParams; Querystring: SearchQuery }>(
     GUEST_SEARCH_PATH,
-    createSearchHandler(events, service),
+    createSearchHandler(events, service, {
+      create: (photoId, size) => `${photoId}/${size}`,
+    }),
   );
 
   async function search(path = "/guest/secret/search?consent=true") {
@@ -73,7 +75,11 @@ describe("selfie search", () => {
 
     assert.equal(response.statusCode, HTTP_STATUS.ok);
     assert.deepEqual(response.json(), {
-      photos: [{ id: "photo-2" }, { id: "photo-1" }],
+      photos: ["photo-2", "photo-1"].map((id) => ({
+        id,
+        previewUrl: `${id}/preview`,
+        originalUrl: `${id}/original`,
+      })),
     });
     assert.deepEqual(calls.searches, [[EVENT.id, FACE, MAX_FACE_DISTANCE]]);
   });

@@ -1,4 +1,11 @@
 export const EVENT_PHOTOS_PATH = "/events/:eventId/photos";
+export const PHOTO_FILE_PATH = "/photos/:photoId/:size";
+
+export const PHOTO_SIZES = ["preview", "original"] as const;
+export const PHOTO_CONTENT_TYPE = "image/jpeg";
+
+export const PHOTO_LINK_LIFETIME_SECONDS = 60 * 60;
+export const PHOTO_SIGNATURE_MAX_LENGTH = 64;
 
 export const PHOTO_MAX_BYTES = 25 * 1024 * 1024;
 export const PHOTO_EXTENSION = ".jpg";
@@ -20,6 +27,8 @@ export const PHOTO_MESSAGE = {
   missing: "Choose a photo to upload",
   notJpeg: "Only JPEG photos are supported",
   duplicate: "This photo is already in the event",
+  linkExpired: "This photo link has expired. Search again to get a new one",
+  notFound: "This photo is no longer available",
 } as const;
 
 export const JPEG_MARKER = {

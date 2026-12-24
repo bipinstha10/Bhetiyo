@@ -3,6 +3,7 @@ import { it } from "node:test";
 import { buildApp } from "./app.ts";
 import { SIGNUP_PATH } from "./auth/auth.constants.ts";
 import { HTTP_MESSAGE, HTTP_STATUS } from "./http.constants.ts";
+import { createPhotoLinks } from "./photos/photo-links.ts";
 
 const SECRET = "secret-query-value";
 
@@ -22,7 +23,8 @@ function buildFailingApp() {
       replaceGuestToken: fail,
       getByGuestToken: fail,
     },
-    photosService: { upload: fail },
+    photosService: { upload: fail, getFile: fail },
+    photoLinks: createPhotoLinks("test-secret"),
     searchService: { search: fail },
     healthService: { isHealthy: fail },
     sessionsService: { start: fail, getUser: fail, end: fail },

@@ -3,6 +3,7 @@ import { EVENT_MESSAGE } from "../events/events.constants.ts";
 import type { GuestParams } from "../events/events.schema.ts";
 import type { EventsService } from "../events/events.service.ts";
 import { HTTP_STATUS } from "../http.constants.ts";
+import type { PhotoLinks } from "../photos/photo-links.ts";
 import {
   CONSENT_GIVEN,
   SEARCH_MESSAGE,
@@ -28,6 +29,7 @@ const FAILURE_STATUS: Record<
 export function createSearchHandler(
   eventsService: Pick<EventsService, "getByGuestToken">,
   searchService: SearchService,
+  photoLinks: Pick<PhotoLinks, "create">,
 ) {
   return async (
     request: FastifyRequest<{ Params: GuestParams; Querystring: SearchQuery }>,
@@ -66,8 +68,12 @@ export function createSearchHandler(
         .send({ message: SEARCH_MESSAGE[result.status] });
     }
 
-    return reply
-      .code(HTTP_STATUS.ok)
-      .send({ photos: result.photoIds.map((id) => ({ id })) });
+    const photos = result.photoIds.map((id) => ({
+      id,
+      previewUrl: photoLinks.create(id, "preview"),
+      originalUrl: photoLinks.create(id, "original"),
+    }));
+
+    return reply.code(HTTP_STATUS.ok).send({ photos });
   };
 }
