@@ -3,7 +3,7 @@ import { getCurrentUser } from "../auth/require-user.ts";
 import { HTTP_STATUS } from "../http.constants.ts";
 import { EVENT_MESSAGE } from "./events.constants.ts";
 import type { EventDetails } from "./events.interface.ts";
-import type { EventParams } from "./events.schema.ts";
+import type { EventParams, GuestParams } from "./events.schema.ts";
 import type { EventsService } from "./events.service.ts";
 
 export function createCreateEventHandler(service: EventsService) {
@@ -42,5 +42,46 @@ export function createGetEventHandler(service: EventsService) {
     }
 
     return reply.code(HTTP_STATUS.ok).send(event);
+  };
+}
+
+export function createReplaceGuestLinkHandler(service: EventsService) {
+  return async (
+    request: FastifyRequest<{ Params: EventParams }>,
+    reply: FastifyReply,
+  ) => {
+    const user = getCurrentUser(request);
+    const guestToken = await service.replaceGuestToken(
+      user.id,
+      request.params.eventId,
+    );
+
+    if (!guestToken) {
+      return reply
+        .code(HTTP_STATUS.notFound)
+        .send({ message: EVENT_MESSAGE.notFound });
+    }
+
+    return reply.code(HTTP_STATUS.created).send({ guestToken });
+  };
+}
+
+export function createGetGuestEventHandler(service: EventsService) {
+  return async (
+    request: FastifyRequest<{ Params: GuestParams }>,
+    reply: FastifyReply,
+  ) => {
+    const event = await service.getByGuestToken(request.params.guestToken);
+
+    if (!event) {
+      return reply
+        .code(HTTP_STATUS.notFound)
+        .send({ message: EVENT_MESSAGE.guestLinkNotFound });
+    }
+
+    // Guests only need to see that they opened the right event.
+    return reply
+      .code(HTTP_STATUS.ok)
+      .send({ name: event.name, date: event.date });
   };
 }

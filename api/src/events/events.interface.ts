@@ -9,10 +9,17 @@ export interface NewEvent extends EventDetails {
 
 export interface Event extends EventDetails {
   id: string;
+  guestToken: string | null;
 }
 
 export interface EventsRepository {
   create(event: NewEvent): Promise<Event>;
   listByOwner(ownerId: string): Promise<Event[]>;
   findOwned(ownerId: string, eventId: string): Promise<Event | null>;
+  setGuestToken(
+    ownerId: string,
+    eventId: string,
+    guestToken: string,
+  ): Promise<boolean>;
+  findByGuestToken(guestToken: string): Promise<Event | null>;
 }

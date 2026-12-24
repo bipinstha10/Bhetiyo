@@ -21,6 +21,8 @@ export const events = pgTable(
 
     date: date("date").notNull(),
 
+    guestToken: text("guest_token").unique(),
+
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

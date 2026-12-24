@@ -7,6 +7,7 @@ const eventColumns = {
   id: events.id,
   name: events.name,
   date: events.date,
+  guestToken: events.guestToken,
 };
 
 export function createEventsRepository(database: Database): EventsRepository {
@@ -33,6 +34,26 @@ export function createEventsRepository(database: Database): EventsRepository {
         .select(eventColumns)
         .from(events)
         .where(and(eq(events.id, eventId), eq(events.ownerId, ownerId)))
+        .limit(1);
+
+      return found ?? null;
+    },
+
+    async setGuestToken(ownerId, eventId, guestToken) {
+      const updated = await database
+        .update(events)
+        .set({ guestToken })
+        .where(and(eq(events.id, eventId), eq(events.ownerId, ownerId)))
+        .returning({ id: events.id });
+
+      return updated.length > 0;
+    },
+
+    async findByGuestToken(guestToken) {
+      const [found] = await database
+        .select(eventColumns)
+        .from(events)
+        .where(eq(events.guestToken, guestToken))
         .limit(1);
 
       return found ?? null;

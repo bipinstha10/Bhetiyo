@@ -1,4 +1,7 @@
-import { EVENT_NAME_MAX_LENGTH } from "./events.constants.ts";
+import {
+  EVENT_NAME_MAX_LENGTH,
+  GUEST_TOKEN_MAX_LENGTH,
+} from "./events.constants.ts";
 
 export const createEventSchema = {
   body: {
@@ -26,6 +29,20 @@ export const eventParamsSchema = {
     required: ["eventId"],
     properties: {
       eventId: { type: "string", format: "uuid" },
+    },
+  },
+} as const;
+
+export interface GuestParams {
+  guestToken: string;
+}
+
+export const guestParamsSchema = {
+  params: {
+    type: "object",
+    required: ["guestToken"],
+    properties: {
+      guestToken: { type: "string", maxLength: GUEST_TOKEN_MAX_LENGTH },
     },
   },
 } as const;

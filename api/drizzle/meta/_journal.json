@@ -50,6 +50,13 @@
       "when": 1798130071265,
       "tag": "0006_add_faces",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798130373239,
+      "tag": "0007_add_guest_token",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+import { GUEST_TOKEN_BYTES } from "./events.constants.ts";
 import type {
   Event,
   EventDetails,
@@ -19,6 +21,24 @@ export function createEventsService(repository: EventsRepository) {
 
     async get(ownerId: string, eventId: string): Promise<Event | null> {
       return repository.findOwned(ownerId, eventId);
+    },
+
+    async replaceGuestToken(
+      ownerId: string,
+      eventId: string,
+    ): Promise<string | null> {
+      const guestToken = randomBytes(GUEST_TOKEN_BYTES).toString("base64url");
+      const replaced = await repository.setGuestToken(
+        ownerId,
+        eventId,
+        guestToken,
+      );
+
+      return replaced ? guestToken : null;
+    },
+
+    async getByGuestToken(guestToken: string): Promise<Event | null> {
+      return repository.findByGuestToken(guestToken);
     },
   };
 }

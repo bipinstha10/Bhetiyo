@@ -19,18 +19,27 @@ import {
 } from "./auth/auth.schema.ts";
 import cookie from "@fastify/cookie";
 import multipart from "@fastify/multipart";
-import { EVENT_PATH, EVENTS_PATH } from "./events/events.constants.ts";
+import {
+  EVENT_GUEST_LINK_PATH,
+  EVENT_PATH,
+  EVENTS_PATH,
+  GUEST_EVENT_PATH,
+} from "./events/events.constants.ts";
 import {
   createCreateEventHandler,
   createGetEventHandler,
+  createGetGuestEventHandler,
   createListEventsHandler,
+  createReplaceGuestLinkHandler,
 } from "./events/events.handler.ts";
 import { handleError } from "./error-handler.ts";
 import type { EventDetails } from "./events/events.interface.ts";
 import {
   createEventSchema,
   eventParamsSchema,
+  guestParamsSchema,
   type EventParams,
+  type GuestParams,
 } from "./events/events.schema.ts";
 import type { EventsService } from "./events/events.service.ts";
 import { createRequireOwnedEvent } from "./events/require-owned-event.ts";
@@ -110,6 +119,18 @@ export function buildApp({
     EVENT_PHOTOS_PATH,
     { schema: eventParamsSchema, preHandler: [requireUser, requireOwnedEvent] },
     createUploadPhotoHandler(photosService),
+  );
+
+  app.post<{ Params: EventParams }>(
+    EVENT_GUEST_LINK_PATH,
+    { schema: eventParamsSchema, preHandler: requireUser },
+    createReplaceGuestLinkHandler(eventsService),
+  );
+
+  app.get<{ Params: GuestParams }>(
+    GUEST_EVENT_PATH,
+    { schema: guestParamsSchema },
+    createGetGuestEventHandler(eventsService),
   );
 
   return app;
