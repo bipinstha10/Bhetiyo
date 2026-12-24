@@ -43,3 +43,11 @@ export const POSTGRES = {
   password: postgresPassword,
   database: postgresDatabase,
 };
+
+const cookieSecure = requiredEnv("COOKIE_SECURE");
+
+if (cookieSecure !== "true" && cookieSecure !== "false") {
+  throw new Error("COOKIE_SECURE must be true or false");
+}
+
+export const COOKIE_SECURE = cookieSecure === "true";

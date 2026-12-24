@@ -8,6 +8,13 @@
       "when": 1798108430933,
       "tag": "0000_nostalgic_betty_brant",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798115814651,
+      "tag": "0001_shiny_vivisector",
+      "breakpoints": true
     }
   ]
 }
