@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, cosineDistance, eq, gte, lte, min, sql } from "drizzle-orm";
 import type { Database } from "../db.ts";
 import type { FacesRepository } from "./faces.interface.ts";
 import { faces } from "./faces.model.ts";
@@ -21,6 +21,24 @@ export function createFacesRepository(database: Database): FacesRepository {
           );
         }
       });
+    },
+
+    async findPhotoIds(eventId, face, maxDistance) {
+      const distance = cosineDistance(faces.embedding, face);
+      const matches = await database
+        .select({ photoId: faces.photoId })
+        .from(faces)
+        .where(
+          and(
+            eq(faces.eventId, eventId),
+            gte(faces.deleteAfter, sql`current_date`),
+            lte(distance, maxDistance),
+          ),
+        )
+        .groupBy(faces.photoId)
+        .orderBy(min(distance));
+
+      return matches.map((match) => match.photoId);
     },
   };
 }

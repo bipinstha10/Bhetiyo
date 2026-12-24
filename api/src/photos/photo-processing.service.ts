@@ -19,7 +19,7 @@ interface PhotoProcessingDependencies {
   images: ImageProcessor;
   queue: PhotoQueue;
   faceFinder: FaceFinder;
-  facesRepository: FacesRepository;
+  facesRepository: Pick<FacesRepository, "replaceForPhoto">;
   now?: () => Date;
 }
 

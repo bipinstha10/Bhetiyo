@@ -48,6 +48,9 @@ import { createUploadPhotoHandler } from "./photos/photos.handler.ts";
 import type { PhotosService } from "./photos/photos.service.ts";
 import type { SessionsService } from "./sessions/sessions.service.ts";
 import type { AuthService } from "./auth/auth.service.ts";
+import { GUEST_SEARCH_PATH } from "./search/search.constants.ts";
+import { createSearchHandler, type SearchQuery } from "./search/search.handler.ts";
+import type { SearchService } from "./search/search.service.ts";
 import { HEALTH_PATH } from "./health/health.constants.ts";
 import { createHealthHandler } from "./health/health.handler.ts";
 import type { HealthService } from "./health/health.service.ts";
@@ -59,6 +62,7 @@ interface AppDependencies {
   cookieSecure: boolean;
   eventsService: EventsService;
   photosService: PhotosService;
+  searchService: SearchService;
 }
 
 export function buildApp({
@@ -68,6 +72,7 @@ export function buildApp({
   cookieSecure,
   eventsService,
   photosService,
+  searchService,
 }: AppDependencies) {
   const app = Fastify();
 
@@ -131,6 +136,12 @@ export function buildApp({
     GUEST_EVENT_PATH,
     { schema: guestParamsSchema },
     createGetGuestEventHandler(eventsService),
+  );
+
+  app.post<{ Params: GuestParams; Querystring: SearchQuery }>(
+    GUEST_SEARCH_PATH,
+    { schema: guestParamsSchema },
+    createSearchHandler(eventsService, searchService),
   );
 
   return app;

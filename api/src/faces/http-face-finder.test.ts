@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it, type TestContext } from "node:test";
 import { FACE_EMBEDDING_SIZE } from "./faces.constants.ts";
-import { FaceServiceUnavailableError } from "./faces.interface.ts";
+import {
+  FaceServiceUnavailableError,
+  UnreadableImageError,
+} from "./faces.interface.ts";
 import { createHttpFaceFinder } from "./http-face-finder.ts";
 
 const IMAGE = Buffer.from("photo");
@@ -32,10 +35,7 @@ describe("face finder", () => {
 
     t.mock.restoreAll();
     answer(t, 415, {});
-    await assert.rejects(
-      finder.findFaces(IMAGE),
-      (error) => !(error instanceof FaceServiceUnavailableError),
-    );
+    await assert.rejects(finder.findFaces(IMAGE), UnreadableImageError);
   });
 
   it("reports a service that cannot be reached", async (t) => {

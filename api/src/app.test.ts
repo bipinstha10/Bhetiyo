@@ -23,6 +23,7 @@ function buildFailingApp() {
       getByGuestToken: fail,
     },
     photosService: { upload: fail },
+    searchService: { search: fail },
     healthService: { isHealthy: fail },
     sessionsService: { start: fail, getUser: fail, end: fail },
     cookieSecure: false,

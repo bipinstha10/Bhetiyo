@@ -9,6 +9,11 @@ export interface PhotoFaces {
 
 export interface FacesRepository {
   replaceForPhoto(faces: PhotoFaces): Promise<void>;
+  findPhotoIds(
+    eventId: string,
+    face: Embedding,
+    maxDistance: number,
+  ): Promise<string[]>;
 }
 
 export interface FaceFinder {
@@ -16,3 +21,5 @@ export interface FaceFinder {
 }
 
 export class FaceServiceUnavailableError extends Error {}
+
+export class UnreadableImageError extends Error {}

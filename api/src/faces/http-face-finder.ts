@@ -1,3 +1,4 @@
+import { HTTP_STATUS } from "../http.constants.ts";
 import {
   FACE_EMBEDDING_SIZE,
   FACE_SERVICE_TIMEOUT_MS,
@@ -5,11 +6,10 @@ import {
 } from "./faces.constants.ts";
 import {
   FaceServiceUnavailableError,
+  UnreadableImageError,
   type Embedding,
   type FaceFinder,
 } from "./faces.interface.ts";
-
-const SERVER_ERROR = 500;
 
 function isEmbedding(value: unknown): value is Embedding {
   return (
@@ -52,10 +52,14 @@ export function createHttpFaceFinder(serviceUrl: string): FaceFinder {
     async findFaces(image) {
       const response = await post(image);
 
-      if (response.status >= SERVER_ERROR) {
+      if (response.status >= HTTP_STATUS.internalServerError) {
         throw new FaceServiceUnavailableError(
           `Face service failed with status ${response.status}`,
         );
+      }
+
+      if (response.status === HTTP_STATUS.unsupportedMediaType) {
+        throw new UnreadableImageError("Face service could not read the image");
       }
 
       if (!response.ok) {
