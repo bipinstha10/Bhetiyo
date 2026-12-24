@@ -1,5 +1,10 @@
 import { buildApp } from "./app.ts";
-import { API_PORT, COOKIE_SECURE, PHOTO_STORAGE_DIR } from "./config.ts";
+import {
+  API_PORT,
+  COOKIE_SECURE,
+  PHOTO_STORAGE_DIR,
+  REDIS,
+} from "./config.ts";
 import { db } from "./db.ts";
 import { createHealthRepository } from "./health/health.repository.ts";
 import { createHealthService } from "./health/health.service.ts";
@@ -10,6 +15,7 @@ import { createSessionsService } from "./sessions/sessions.service.ts";
 import { createEventsRepository } from "./events/events.repository.ts";
 import { createEventsService } from "./events/events.service.ts";
 import { createDiskPhotoStorage } from "./photos/disk-photo-storage.ts";
+import { createPhotoQueue } from "./photos/photo-queue.ts";
 import { createPhotosRepository } from "./photos/photos.repository.ts";
 import { createPhotosService } from "./photos/photos.service.ts";
 
@@ -20,6 +26,7 @@ const eventsService = createEventsService(createEventsRepository(db));
 const photosService = createPhotosService(
   createPhotosRepository(db),
   createDiskPhotoStorage(PHOTO_STORAGE_DIR),
+  createPhotoQueue(REDIS),
 );
 
 const app = buildApp({

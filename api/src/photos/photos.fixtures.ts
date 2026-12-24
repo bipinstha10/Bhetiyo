@@ -1,3 +1,10 @@
+import type {
+  PhotosRepository,
+  PhotoStatus,
+  PhotoStorage,
+  StoredPhoto,
+} from "./photos.interface.ts";
+
 // A generated 1x1 grey image, not a real photo.
 export const TINY_JPEG = Buffer.from(
   [
@@ -8,3 +15,68 @@ export const TINY_JPEG = Buffer.from(
   ].join(""),
   "base64",
 );
+
+export function createMemoryStorage() {
+  const files = new Map<string, Buffer>();
+  const storage: PhotoStorage = {
+    async save(key, data) {
+      files.set(key, data);
+    },
+    async read(key) {
+      const data = files.get(key);
+
+      if (!data) {
+        throw new Error("file not found");
+      }
+
+      return data;
+    },
+    async delete(key) {
+      files.delete(key);
+    },
+  };
+
+  return { files, storage };
+}
+
+export function createMemoryRepository(stored: StoredPhoto[] = []) {
+  const photos = new Map(stored.map((photo) => [photo.id, { ...photo }]));
+  const repository: PhotosRepository = {
+    async create({ id, eventId, sizeBytes }) {
+      const status: PhotoStatus = "processing";
+      photos.set(id, { id, eventId, status });
+
+      return { id, sizeBytes, status };
+    },
+    async find(id) {
+      return photos.get(id) ?? null;
+    },
+    async listProcessingIds() {
+      return [...photos.values()]
+        .filter((photo) => photo.status === "processing")
+        .map((photo) => photo.id);
+    },
+    async setStatus(id, status) {
+      const photo = photos.get(id);
+
+      if (photo) {
+        photo.status = status;
+      }
+    },
+  };
+
+  return { photos, repository };
+}
+
+export function createMemoryQueue() {
+  const queued: string[] = [];
+
+  return {
+    queued,
+    queue: {
+      async add(photoId: string) {
+        queued.push(photoId);
+      },
+    },
+  };
+}

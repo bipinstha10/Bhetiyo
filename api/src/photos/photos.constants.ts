@@ -2,6 +2,19 @@ export const EVENT_PHOTOS_PATH = "/events/:eventId/photos";
 
 export const PHOTO_MAX_BYTES = 25 * 1024 * 1024;
 export const PHOTO_EXTENSION = ".jpg";
+export const PREVIEW_EXTENSION = ".preview.jpg";
+
+export const PREVIEW_MAX_PIXELS = 1600;
+export const PREVIEW_QUALITY = 80;
+
+export const PHOTO_STATUSES = ["processing", "ready", "failed"] as const;
+
+export const PHOTO_QUEUE_NAME = "photos";
+export const PHOTO_JOB_NAME = "process-photo";
+export const PHOTO_JOB_ATTEMPTS = 3;
+export const PHOTO_JOB_RETRY_DELAY_MS = 2000;
+export const PHOTO_WORKER_CONCURRENCY = 2;
+export const PHOTO_REQUEUE_INTERVAL_MS = 5 * 60 * 1000;
 
 export const PHOTO_MESSAGE = {
   missing: "Choose a photo to upload",

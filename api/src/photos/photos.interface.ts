@@ -1,3 +1,7 @@
+import type { PHOTO_STATUSES } from "./photos.constants.ts";
+
+export type PhotoStatus = (typeof PHOTO_STATUSES)[number];
+
 export interface NewPhoto {
   id: string;
   eventId: string;
@@ -8,6 +12,13 @@ export interface NewPhoto {
 export interface Photo {
   id: string;
   sizeBytes: number;
+  status: PhotoStatus;
+}
+
+export interface StoredPhoto {
+  id: string;
+  eventId: string;
+  status: PhotoStatus;
 }
 
 export type UploadResult =
@@ -17,9 +28,21 @@ export type UploadResult =
 
 export interface PhotosRepository {
   create(photo: NewPhoto): Promise<Photo | null>;
+  find(id: string): Promise<StoredPhoto | null>;
+  listProcessingIds(): Promise<string[]>;
+  setStatus(id: string, status: PhotoStatus): Promise<void>;
 }
 
 export interface PhotoStorage {
   save(key: string, data: Buffer): Promise<void>;
+  read(key: string): Promise<Buffer>;
   delete(key: string): Promise<void>;
+}
+
+export interface PhotoQueue {
+  add(photoId: string): Promise<void>;
+}
+
+export interface ImageProcessor {
+  createPreview(original: Buffer): Promise<Buffer>;
 }

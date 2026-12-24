@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isJpeg } from "./jpeg.ts";
-import { PHOTO_EXTENSION } from "./photos.constants.ts";
+import { originalKey } from "./photo-keys.ts";
 import type {
+  PhotoQueue,
   PhotosRepository,
   PhotoStorage,
   UploadResult,
@@ -10,7 +11,17 @@ import type {
 export function createPhotosService(
   repository: PhotosRepository,
   storage: PhotoStorage,
+  queue: PhotoQueue,
 ) {
+  async function enqueue(photoId: string): Promise<void> {
+    // The worker regularly requeues unfinished photos, so the upload still counts.
+    try {
+      await queue.add(photoId);
+    } catch (error) {
+      console.error(`Photo ${photoId}: could not be queued:`, error);
+    }
+  }
+
   return {
     async upload(eventId: string, data: Buffer): Promise<UploadResult> {
       if (!isJpeg(data)) {
@@ -18,7 +29,7 @@ export function createPhotosService(
       }
 
       const id = randomUUID();
-      const key = `${eventId}/${id}${PHOTO_EXTENSION}`;
+      const key = originalKey(eventId, id);
       let recorded = false;
 
       try {
@@ -36,6 +47,7 @@ export function createPhotosService(
         }
 
         recorded = true;
+        await enqueue(id);
 
         return { status: "created", photo };
       } finally {

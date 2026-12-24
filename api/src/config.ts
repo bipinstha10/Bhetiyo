@@ -1,17 +1,5 @@
 import { resolve } from "node:path";
 
-const apiPort = process.env.API_PORT;
-
-if (!apiPort) {
-  throw new Error("API_PORT is missing");
-}
-
-const port = Number(apiPort);
-
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error("API_PORT must be a valid port number");
-}
-
 function requiredEnv(name: string): string {
   const value = process.env[name];
 
@@ -22,28 +10,29 @@ function requiredEnv(name: string): string {
   return value;
 }
 
-const postgresHost = requiredEnv("POSTGRES_HOST");
-const postgresPort = Number(requiredEnv("POSTGRES_PORT"));
-const postgresUser = requiredEnv("POSTGRES_USER");
-const postgresPassword = requiredEnv("POSTGRES_PASSWORD");
-const postgresDatabase = requiredEnv("POSTGRES_DB");
+function requiredPort(name: string): number {
+  const port = Number(requiredEnv(name));
 
-if (
-  !Number.isInteger(postgresPort) ||
-  postgresPort < 1 ||
-  postgresPort > 65535
-) {
-  throw new Error("POSTGRES_PORT must be a valid port number");
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`${name} must be a valid port number`);
+  }
+
+  return port;
 }
 
-export const API_PORT = port;
+export const API_PORT = requiredPort("API_PORT");
 
 export const POSTGRES = {
-  host: postgresHost,
-  port: postgresPort,
-  user: postgresUser,
-  password: postgresPassword,
-  database: postgresDatabase,
+  host: requiredEnv("POSTGRES_HOST"),
+  port: requiredPort("POSTGRES_PORT"),
+  user: requiredEnv("POSTGRES_USER"),
+  password: requiredEnv("POSTGRES_PASSWORD"),
+  database: requiredEnv("POSTGRES_DB"),
+};
+
+export const REDIS = {
+  host: requiredEnv("REDIS_HOST"),
+  port: requiredPort("REDIS_PORT"),
 };
 
 const cookieSecure = requiredEnv("COOKIE_SECURE");
