@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Database } from "../db.ts";
+import { events } from "../events/events.model.ts";
 import type { PhotosRepository } from "./photos.interface.ts";
 import { photos } from "./photos.model.ts";
 
@@ -24,9 +25,11 @@ export function createPhotosRepository(database: Database): PhotosRepository {
         .select({
           id: photos.id,
           eventId: photos.eventId,
+          eventDate: events.date,
           status: photos.status,
         })
         .from(photos)
+        .innerJoin(events, eq(photos.eventId, events.id))
         .where(eq(photos.id, id))
         .limit(1);
 

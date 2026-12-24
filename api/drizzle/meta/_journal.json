@@ -36,6 +36,20 @@
       "when": 1798125612626,
       "tag": "0004_rich_power_man",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798130068919,
+      "tag": "0005_enable_pgvector",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798130071265,
+      "tag": "0006_add_faces",
+      "breakpoints": true
     }
   ]
 }

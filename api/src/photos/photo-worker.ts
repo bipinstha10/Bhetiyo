@@ -27,7 +27,7 @@ export function createPhotoWorker(
         );
 
         if (attempt >= PHOTO_JOB_ATTEMPTS) {
-          await service.giveUp(photoId);
+          await service.giveUp(photoId, error);
         }
 
         throw error;

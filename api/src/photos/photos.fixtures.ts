@@ -44,7 +44,7 @@ export function createMemoryRepository(stored: StoredPhoto[] = []) {
   const repository: PhotosRepository = {
     async create({ id, eventId, sizeBytes }) {
       const status: PhotoStatus = "processing";
-      photos.set(id, { id, eventId, status });
+      photos.set(id, { id, eventId, eventDate: "2027-01-01", status });
 
       return { id, sizeBytes, status };
     },

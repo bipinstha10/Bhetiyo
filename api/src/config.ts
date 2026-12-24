@@ -44,3 +44,5 @@ if (cookieSecure !== "true" && cookieSecure !== "false") {
 export const COOKIE_SECURE = cookieSecure === "true";
 
 export const PHOTO_STORAGE_DIR = resolve(requiredEnv("PHOTO_STORAGE_DIR"));
+
+export const FACE_SERVICE_URL = requiredEnv("FACE_SERVICE_URL");

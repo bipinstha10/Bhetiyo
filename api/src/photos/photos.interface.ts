@@ -18,6 +18,7 @@ export interface Photo {
 export interface StoredPhoto {
   id: string;
   eventId: string;
+  eventDate: string;
   status: PhotoStatus;
 }
 

@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { FACE_EMBEDDING_SIZE } from "../faces/faces.constants.ts";
+import {
+  FaceServiceUnavailableError,
+  type PhotoFaces,
+} from "../faces/faces.interface.ts";
 import { originalKey, previewKey } from "./photo-keys.ts";
 import { createPhotoProcessingService } from "./photo-processing.service.ts";
 import {
@@ -13,14 +18,24 @@ import type { PhotoStatus } from "./photos.interface.ts";
 const EVENT_ID = "event-1";
 const PHOTO_ID = "photo-1";
 const PREVIEW = Buffer.from("preview");
+const EVENT_DATE = "2027-02-14";
+const DELETE_AFTER = "2027-03-16";
+const EMBEDDING = Array.from({ length: FACE_EMBEDDING_SIZE }, () => 0.1);
 
-function setUp(status: PhotoStatus = "processing") {
+function setUp(status: PhotoStatus = "processing", today = EVENT_DATE) {
   const { files, storage } = createMemoryStorage();
   const { photos, repository } = createMemoryRepository([
-    { id: PHOTO_ID, eventId: EVENT_ID, status },
+    { id: PHOTO_ID, eventId: EVENT_ID, eventDate: EVENT_DATE, status },
   ]);
   const { queued, queue } = createMemoryQueue();
   const images = { createPreview: async () => PREVIEW };
+  const faceFinder = { findFaces: async () => [EMBEDDING, EMBEDDING] };
+  const savedFaces: PhotoFaces[] = [];
+  const facesRepository = {
+    replaceForPhoto: async (faces: PhotoFaces) => {
+      savedFaces.push(faces);
+    },
+  };
   files.set(originalKey(EVENT_ID, PHOTO_ID), TINY_JPEG);
 
   return {
@@ -28,11 +43,15 @@ function setUp(status: PhotoStatus = "processing") {
     images,
     photos,
     queued,
+    savedFaces,
     service: createPhotoProcessingService({
       repository,
       storage,
       images,
       queue,
+      faceFinder,
+      facesRepository,
+      now: () => new Date(`${today}T12:00:00Z`),
     }),
   };
 }
@@ -55,6 +74,47 @@ describe("photo processing", () => {
 
     await assert.rejects(service.process(PHOTO_ID));
     assert.equal(photos.get(PHOTO_ID)?.status, "processing");
+  });
+
+  it("saves the faces with a deletion date 30 days after the event", async () => {
+    const { savedFaces, service } = setUp();
+
+    await service.process(PHOTO_ID);
+
+    assert.deepEqual(savedFaces, [
+      {
+        photoId: PHOTO_ID,
+        eventId: EVENT_ID,
+        deleteAfter: DELETE_AFTER,
+        embeddings: [EMBEDDING, EMBEDDING],
+      },
+    ]);
+  });
+
+  it("creates no face data once the deletion date has passed", async () => {
+    const lastDay = setUp("processing", DELETE_AFTER);
+    const dayAfter = setUp("processing", "2027-03-17");
+
+    await lastDay.service.process(PHOTO_ID);
+    await dayAfter.service.process(PHOTO_ID);
+
+    assert.equal(lastDay.savedFaces.length, 1);
+    assert.equal(dayAfter.savedFaces.length, 0);
+    assert.equal(dayAfter.photos.get(PHOTO_ID)?.status, "ready");
+  });
+
+  it("gives up on a bad photo, but not when the face service is down", async () => {
+    const bad = setUp();
+    const serviceDown = setUp();
+
+    await bad.service.giveUp(PHOTO_ID, new Error("damaged photo"));
+    await serviceDown.service.giveUp(
+      PHOTO_ID,
+      new FaceServiceUnavailableError(),
+    );
+
+    assert.equal(bad.photos.get(PHOTO_ID)?.status, "failed");
+    assert.equal(serviceDown.photos.get(PHOTO_ID)?.status, "processing");
   });
 
   it("ignores photos that are finished or deleted", async () => {

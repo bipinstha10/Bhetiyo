@@ -1,5 +1,7 @@
-import { PHOTO_STORAGE_DIR, REDIS } from "./config.ts";
+import { FACE_SERVICE_URL, PHOTO_STORAGE_DIR, REDIS } from "./config.ts";
 import { db, pool } from "./db.ts";
+import { createFacesRepository } from "./faces/faces.repository.ts";
+import { createHttpFaceFinder } from "./faces/http-face-finder.ts";
 import { createDiskPhotoStorage } from "./photos/disk-photo-storage.ts";
 import { createPhotoProcessingService } from "./photos/photo-processing.service.ts";
 import { createPhotoQueue } from "./photos/photo-queue.ts";
@@ -14,6 +16,8 @@ const service = createPhotoProcessingService({
   storage: createDiskPhotoStorage(PHOTO_STORAGE_DIR),
   images: createSharpImageProcessor(),
   queue,
+  faceFinder: createHttpFaceFinder(FACE_SERVICE_URL),
+  facesRepository: createFacesRepository(db),
 });
 const worker = createPhotoWorker(service, REDIS);
 

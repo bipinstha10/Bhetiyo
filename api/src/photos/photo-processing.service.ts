@@ -1,9 +1,16 @@
+import { faceDeletionDate, isPast } from "../faces/face-retention.ts";
+import {
+  FaceServiceUnavailableError,
+  type FaceFinder,
+  type FacesRepository,
+} from "../faces/faces.interface.ts";
 import { originalKey, previewKey } from "./photo-keys.ts";
 import type {
   ImageProcessor,
   PhotoQueue,
   PhotosRepository,
   PhotoStorage,
+  StoredPhoto,
 } from "./photos.interface.ts";
 
 interface PhotoProcessingDependencies {
@@ -11,6 +18,9 @@ interface PhotoProcessingDependencies {
   storage: PhotoStorage;
   images: ImageProcessor;
   queue: PhotoQueue;
+  faceFinder: FaceFinder;
+  facesRepository: FacesRepository;
+  now?: () => Date;
 }
 
 export function createPhotoProcessingService({
@@ -18,7 +28,26 @@ export function createPhotoProcessingService({
   storage,
   images,
   queue,
+  faceFinder,
+  facesRepository,
+  now = () => new Date(),
 }: PhotoProcessingDependencies) {
+  async function saveFaces(photo: StoredPhoto, preview: Buffer): Promise<void> {
+    const deleteAfter = faceDeletionDate(photo.eventDate);
+
+    // Too late to keep face data for this event, so don't create any.
+    if (isPast(deleteAfter, now())) {
+      return;
+    }
+
+    await facesRepository.replaceForPhoto({
+      photoId: photo.id,
+      eventId: photo.eventId,
+      deleteAfter,
+      embeddings: await faceFinder.findFaces(preview),
+    });
+  }
+
   return {
     async process(photoId: string): Promise<void> {
       const photo = await repository.find(photoId);
@@ -31,10 +60,16 @@ export function createPhotoProcessingService({
       const preview = await images.createPreview(original);
 
       await storage.save(previewKey(photo.eventId, photo.id), preview);
+      await saveFaces(photo, preview);
       await repository.setStatus(photo.id, "ready");
     },
 
-    async giveUp(photoId: string): Promise<void> {
+    async giveUp(photoId: string, reason: unknown): Promise<void> {
+      // Nothing is wrong with the photo, so leave it to be requeued later.
+      if (reason instanceof FaceServiceUnavailableError) {
+        return;
+      }
+
       await repository.setStatus(photoId, "failed");
     },
 
