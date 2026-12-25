@@ -53,17 +53,21 @@ import type { EventsService } from "./events/events.service.ts";
 import { createRequireOwnedEvent } from "./events/require-owned-event.ts";
 import type { PhotoLinks } from "./photos/photo-links.ts";
 import {
+  EVENT_PHOTO_PATH,
   EVENT_PHOTOS_PATH,
   PHOTO_FILE_PATH,
   PHOTO_MAX_BYTES,
 } from "./photos/photos.constants.ts";
 import {
+  createDeletePhotoHandler,
   createGetPhotoFileHandler,
   createListPhotosHandler,
   createUploadPhotoHandler,
 } from "./photos/photos.handler.ts";
 import {
+  eventPhotoSchema,
   photoFileSchema,
+  type EventPhotoParams,
   type PhotoFileParams,
   type PhotoFileQuery,
 } from "./photos/photos.schema.ts";
@@ -162,6 +166,12 @@ export async function buildApp({
     EVENT_PHOTOS_PATH,
     { schema: eventParamsSchema, preHandler: [requireUser, requireOwnedEvent] },
     createUploadPhotoHandler(photosService),
+  );
+
+  app.delete<{ Params: EventPhotoParams }>(
+    EVENT_PHOTO_PATH,
+    { schema: eventPhotoSchema, preHandler: [requireUser, requireOwnedEvent] },
+    createDeletePhotoHandler(photosService),
   );
 
   app.post<{ Params: EventParams }>(

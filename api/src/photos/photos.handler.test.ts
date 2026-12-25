@@ -14,6 +14,8 @@ import { createPhotosService } from "./photos.service.ts";
 
 const OWNED_EVENT = "11111111-1111-4111-8111-111111111111";
 const OTHER_EVENT = "22222222-2222-4222-8222-222222222222";
+const PHOTO = "33333333-3333-4333-8333-333333333333";
+const OTHER_PHOTO = "44444444-4444-4444-8444-444444444444";
 
 function photo(id: string, status: StoredPhoto["status"], eventId = OWNED_EVENT) {
   return { id, eventId, eventDate: "2027-01-01", status };
@@ -24,10 +26,10 @@ function setUp() {
     throw new Error("not used here");
   };
   const { repository } = createMemoryRepository([
-    photo("ready-photo", "ready"),
+    photo(PHOTO, "ready"),
     photo("new-photo", "processing"),
     photo("broken-photo", "failed"),
-    photo("other-photo", "ready", OTHER_EVENT),
+    photo(OTHER_PHOTO, "ready", OTHER_EVENT),
   ]);
 
   return buildApp({
@@ -75,16 +77,38 @@ describe("photo list", () => {
     assert.deepEqual(
       photos.map(({ id, previewUrl }) => [id, previewUrl !== null]),
       [
-        ["ready-photo", true],
+        [PHOTO, true],
         ["new-photo", false],
         ["broken-photo", false],
       ],
     );
-    assert.match(photos[0].previewUrl ?? "", /^\/photos\/ready-photo\/preview\?/);
+    assert.ok(photos[0].previewUrl?.startsWith(`/photos/${PHOTO}/preview?`));
   });
 
   it("is closed to other photographers and logged-out visitors", async () => {
     assert.equal((await list(OTHER_EVENT)).statusCode, HTTP_STATUS.notFound);
     assert.equal((await list(OWNED_EVENT, {})).statusCode, HTTP_STATUS.unauthorized);
+  });
+});
+
+describe("photo deletion route", () => {
+  async function remove(eventId: string, photoId: string, loggedIn = true) {
+    const response = await (await setUp()).inject({
+      method: "DELETE",
+      url: `/events/${eventId}/photos/${photoId}`,
+      cookies: loggedIn ? { [SESSION_COOKIE_NAME]: "x" } : {},
+    });
+
+    return response.statusCode;
+  }
+
+  it("lets only the owner delete, and only from the right event", async () => {
+    assert.equal(await remove(OWNED_EVENT, PHOTO), HTTP_STATUS.noContent);
+    assert.equal(await remove(OTHER_EVENT, OTHER_PHOTO), HTTP_STATUS.notFound);
+    assert.equal(await remove(OWNED_EVENT, OTHER_PHOTO), HTTP_STATUS.notFound);
+    assert.equal(
+      await remove(OWNED_EVENT, PHOTO, false),
+      HTTP_STATUS.unauthorized,
+    );
   });
 });

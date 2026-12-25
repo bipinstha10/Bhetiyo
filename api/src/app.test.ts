@@ -23,7 +23,7 @@ function buildFailingApp(trustedProxies?: string) {
       replaceGuestToken: fail,
       getByGuestToken: fail,
     },
-    photosService: { upload: fail, list: fail, getFile: fail },
+    photosService: { upload: fail, list: fail, delete: fail, getFile: fail },
     photoLinks: createPhotoLinks("test-secret"),
     searchService: { search: fail },
     healthService: { isHealthy: fail },

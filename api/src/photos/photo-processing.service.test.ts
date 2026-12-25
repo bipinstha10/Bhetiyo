@@ -126,6 +126,20 @@ describe("photo processing", () => {
     assert.equal(files.has(previewKey(EVENT_ID, PHOTO_ID)), false);
   });
 
+  it("leaves nothing behind when the photo is deleted meanwhile", async () => {
+    const { files, images, photos, savedFaces, service } = setUp();
+    images.createPreview = async () => {
+      photos.delete(PHOTO_ID);
+
+      return PREVIEW;
+    };
+
+    await service.process(PHOTO_ID);
+
+    assert.equal(files.has(previewKey(EVENT_ID, PHOTO_ID)), false);
+    assert.equal(savedFaces.length, 0);
+  });
+
   it("requeues only unfinished photos", async () => {
     const unfinished = setUp("processing");
     const failed = setUp("failed");

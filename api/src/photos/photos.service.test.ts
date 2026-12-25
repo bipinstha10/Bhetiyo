@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { originalKey, previewKey } from "./photo-keys.ts";
 import {
   createMemoryQueue,
   createMemoryRepository,
@@ -76,6 +77,58 @@ describe("photo upload", () => {
 
     assert.equal(result.status, "created");
     assert.equal(files.size, 1);
+    assert.equal(photos.size, 1);
+  });
+});
+
+describe("photo deletion", () => {
+  const PHOTO_ID = "photo-1";
+
+  function setUp() {
+    const { files, storage } = createMemoryStorage();
+    const { photos, repository } = createMemoryRepository([
+      {
+        id: PHOTO_ID,
+        eventId: EVENT_ID,
+        eventDate: "2027-01-01",
+        status: "ready",
+      },
+    ]);
+    files.set(originalKey(EVENT_ID, PHOTO_ID), TINY_JPEG);
+    files.set(previewKey(EVENT_ID, PHOTO_ID), TINY_JPEG);
+    const { queue } = createMemoryQueue();
+
+    return {
+      files,
+      photos,
+      storage,
+      service: createPhotosService(repository, storage, queue),
+    };
+  }
+
+  it("removes the photo and both files", async () => {
+    const { files, photos, service } = setUp();
+
+    assert.equal(await service.delete(EVENT_ID, PHOTO_ID), true);
+    assert.equal(photos.size, 0);
+    assert.equal(files.size, 0);
+  });
+
+  it("does not touch a photo from another event", async () => {
+    const { files, photos, service } = setUp();
+
+    assert.equal(await service.delete("event-2", PHOTO_ID), false);
+    assert.equal(photos.size, 1);
+    assert.equal(files.size, 2);
+  });
+
+  it("keeps the photo listed when its files cannot be deleted", async () => {
+    const { photos, service, storage } = setUp();
+    storage.delete = async () => {
+      throw new Error("disk error");
+    };
+
+    await assert.rejects(service.delete(EVENT_ID, PHOTO_ID));
     assert.equal(photos.size, 1);
   });
 });

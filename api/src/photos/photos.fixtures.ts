@@ -68,6 +68,9 @@ export function createMemoryRepository(stored: StoredPhoto[] = []) {
         photo.status = status;
       }
     },
+    async delete(id) {
+      photos.delete(id);
+    },
   };
 
   return { photos, repository };

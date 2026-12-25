@@ -58,5 +58,10 @@ export function createPhotosRepository(database: Database): PhotosRepository {
     async setStatus(id, status) {
       await database.update(photos).set({ status }).where(eq(photos.id, id));
     },
+
+    // The database deletes the photo's face data along with it.
+    async delete(id) {
+      await database.delete(photos).where(eq(photos.id, id));
+    },
   };
 }

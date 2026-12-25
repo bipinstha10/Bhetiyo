@@ -34,6 +34,7 @@ export interface PhotosRepository {
   listByEvent(eventId: string): Promise<Photo[]>;
   listProcessingIds(): Promise<string[]>;
   setStatus(id: string, status: PhotoStatus): Promise<void>;
+  delete(id: string): Promise<void>;
 }
 
 export interface PhotoStorage {

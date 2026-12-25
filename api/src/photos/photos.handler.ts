@@ -7,7 +7,11 @@ import {
   PHOTO_EXTENSION,
   PHOTO_MESSAGE,
 } from "./photos.constants.ts";
-import type { PhotoFileParams, PhotoFileQuery } from "./photos.schema.ts";
+import type {
+  EventPhotoParams,
+  PhotoFileParams,
+  PhotoFileQuery,
+} from "./photos.schema.ts";
 import type { PhotosService } from "./photos.service.ts";
 
 export function createUploadPhotoHandler(service: PhotosService) {
@@ -63,6 +67,26 @@ export function createListPhotosHandler(
             : null,
       })),
     );
+  };
+}
+
+export function createDeletePhotoHandler(
+  service: Pick<PhotosService, "delete">,
+) {
+  return async (
+    request: FastifyRequest<{ Params: EventPhotoParams }>,
+    reply: FastifyReply,
+  ) => {
+    const { eventId, photoId } = request.params;
+    const deleted = await service.delete(eventId, photoId);
+
+    if (!deleted) {
+      return reply
+        .code(HTTP_STATUS.notFound)
+        .send({ message: PHOTO_MESSAGE.notFound });
+    }
+
+    return reply.code(HTTP_STATUS.noContent).send();
   };
 }
 

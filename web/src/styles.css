@@ -134,6 +134,18 @@ h1:focus {
   text-underline-offset: 0.25em;
 }
 
+.button-small {
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.tile-problem {
+  margin: 0 0 0.5rem;
+  color: var(--alert);
+  font-size: 0.9375rem;
+}
+
 .button:disabled {
   background: var(--line);
 }

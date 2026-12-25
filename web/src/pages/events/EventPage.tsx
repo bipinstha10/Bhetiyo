@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getEvent, type OwnedEvent } from "../../api/events.ts";
 import {
@@ -21,6 +21,8 @@ export function EventPage() {
   const { problem, clearProblem, handleError } = useProblem();
   const [event, setEvent] = useState<OwnedEvent | null>(null);
   const [photos, setPhotos] = useState<EventPhoto[]>([]);
+  // A refresh that started before a deletion must not bring the photo back.
+  const deletedIds = useRef(new Set<string>());
   const [loadCount, setLoadCount] = useState(0);
   const processing = photos.some((photo) => photo.status === "processing");
 
@@ -56,7 +58,10 @@ export function EventPage() {
         const latest = await listPhotos(eventId, signal);
 
         if (!signal.aborted) {
-          setPhotos((current) => keepPreviewUrls(current, latest));
+          const remaining = latest.filter(
+            ({ id }) => !deletedIds.current.has(id),
+          );
+          setPhotos((current) => keepPreviewUrls(current, remaining));
         }
       } catch (error) {
         // A dropped connection fixes itself on a later try.
@@ -79,6 +84,11 @@ export function EventPage() {
       photo,
       ...current.filter(({ id }) => id !== photo.id),
     ]);
+  }
+
+  function removePhoto(photoId: string) {
+    deletedIds.current.add(photoId);
+    setPhotos((current) => current.filter(({ id }) => id !== photoId));
   }
 
   function retry() {
@@ -122,7 +132,11 @@ export function EventPage() {
             event={event}
             onReplaced={(guestToken) => setEvent({ ...event, guestToken })}
           />
-          <EventPhotos photos={photos} />
+          <EventPhotos
+            eventId={eventId}
+            photos={photos}
+            onDeleted={removePhoto}
+          />
         </>
       )}
     </Layout>

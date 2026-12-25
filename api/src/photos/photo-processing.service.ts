@@ -60,6 +60,14 @@ export function createPhotoProcessingService({
       const preview = await images.createPreview(original);
 
       await storage.save(previewKey(photo.eventId, photo.id), preview);
+
+      // The photographer may have deleted the photo in the meantime.
+      if (!(await repository.find(photo.id))) {
+        await storage.delete(previewKey(photo.eventId, photo.id));
+
+        return;
+      }
+
       await saveFaces(photo, preview);
       await repository.setStatus(photo.id, "ready");
     },

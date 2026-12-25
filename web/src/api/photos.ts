@@ -39,6 +39,13 @@ export async function uploadPhoto(
   return { id, status, previewUrl: null };
 }
 
+export function deletePhoto(eventId: string, photoId: string): Promise<void> {
+  return request<void>(
+    `${photosPath(eventId)}/${encodeURIComponent(photoId)}`,
+    { method: "DELETE" },
+  );
+}
+
 // Every answer has newly signed links. Keeping the old ones stops the
 // browser from downloading each preview again.
 export function keepPreviewUrls(

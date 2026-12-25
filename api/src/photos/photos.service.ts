@@ -24,6 +24,11 @@ export function createPhotosService(
     }
   }
 
+  async function deleteFiles(eventId: string, photoId: string): Promise<void> {
+    await storage.delete(originalKey(eventId, photoId));
+    await storage.delete(previewKey(eventId, photoId));
+  }
+
   return {
     async upload(eventId: string, data: Buffer): Promise<UploadResult> {
       if (!isJpeg(data)) {
@@ -61,6 +66,22 @@ export function createPhotosService(
 
     async list(eventId: string): Promise<Photo[]> {
       return repository.listByEvent(eventId);
+    },
+
+    async delete(eventId: string, photoId: string): Promise<boolean> {
+      const photo = await repository.find(photoId);
+
+      if (photo?.eventId !== eventId) {
+        return false;
+      }
+
+      // Files go first, so if that fails the photo is still listed and can be
+      // deleted again. The second pass catches a preview the worker just saved.
+      await deleteFiles(eventId, photoId);
+      await repository.delete(photoId);
+      await deleteFiles(eventId, photoId);
+
+      return true;
     },
 
     async getFile(photoId: string, size: PhotoSize): Promise<Buffer | null> {

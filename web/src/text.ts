@@ -65,6 +65,11 @@ export const TEXT = {
     failed: "Could not be processed",
     previewGone: "Refresh the page to see this photo",
     photoAlt: (position: number) => `Photo ${position}`,
+    delete: "Delete",
+    deleting: "Deleting…",
+    deleteLabel: (position: number) => `Delete photo ${position}`,
+    confirmDelete:
+      "Delete this photo? Its face data is deleted too, and guests can no longer find it. This can’t be undone.",
   },
   guestLink: {
     heading: "Guest link",

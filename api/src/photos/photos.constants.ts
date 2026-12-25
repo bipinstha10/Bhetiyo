@@ -1,4 +1,5 @@
 export const EVENT_PHOTOS_PATH = "/events/:eventId/photos";
+export const EVENT_PHOTO_PATH = "/events/:eventId/photos/:photoId";
 export const PHOTO_FILE_PATH = "/photos/:photoId/:size";
 
 export const PHOTO_SIZES = ["preview", "original"] as const;
