@@ -5,3 +5,4 @@ storage/
 __pycache__/
 face-service/models/
 face-service/test-photos/
+web/dist/
