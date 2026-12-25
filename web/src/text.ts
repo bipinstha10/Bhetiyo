@@ -69,6 +69,11 @@ export const TEXT = {
     delete: "Delete",
     deleting: "Deleting…",
     deleteLabel: (position: number) => `Delete photo ${position}`,
+    edit: "Edit event",
+    save: "Save changes",
+    saving: "Saving…",
+    confirmOldDate:
+      "This date is more than 30 days ago. Guests will no longer be able to search, and the face data will be deleted for good. Save it anyway?",
     deleteEvent: "Delete event",
     deletingEvent: "Deleting the event…",
     confirmDeleteEvent: (name: string) =>

@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { faceDeletionDate } from "../faces/face-retention.ts";
 import { eventFolder } from "../photos/photo-keys.ts";
 import type { PhotoStorage } from "../photos/photos.interface.ts";
 import { GUEST_TOKEN_BYTES } from "./events.constants.ts";
@@ -26,6 +27,19 @@ export function createEventsService(
 
     async get(ownerId: string, eventId: string): Promise<Event | null> {
       return repository.findOwned(ownerId, eventId);
+    },
+
+    async update(
+      ownerId: string,
+      eventId: string,
+      { name, date }: EventDetails,
+    ): Promise<Event | null> {
+      return repository.update(
+        ownerId,
+        eventId,
+        { name: name.trim(), date },
+        faceDeletionDate(date),
+      );
     },
 
     async replaceGuestToken(

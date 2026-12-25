@@ -20,6 +20,7 @@ function buildFailingApp(trustedProxies?: string) {
       create: fail,
       list: fail,
       get: fail,
+      update: fail,
       delete: fail,
       replaceGuestToken: fail,
       getByGuestToken: fail,

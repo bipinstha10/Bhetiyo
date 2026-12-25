@@ -11,6 +11,7 @@ import { formatDate } from "../../format-date.ts";
 import { EVENTS_ROUTE } from "../../routes.constants.ts";
 import { TEXT } from "../../text.ts";
 import { DeleteEvent } from "./DeleteEvent.tsx";
+import { EditEvent } from "./EditEvent.tsx";
 import { EventPhotos } from "./EventPhotos.tsx";
 import { PHOTO_REFRESH_MS } from "./events.constants.ts";
 import { GuestLink } from "./GuestLink.tsx";
@@ -124,6 +125,7 @@ export function EventPage() {
         <>
           <h1>{event.name}</h1>
           <p className="lead">{formatDate(event.date)}</p>
+          <EditEvent event={event} onSaved={setEvent} />
           <PhotoUpload
             eventId={eventId}
             onUploaded={addPhoto}

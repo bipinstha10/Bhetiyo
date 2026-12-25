@@ -97,7 +97,9 @@ export function EventsPage() {
         <>
           {adding ? (
             <EventForm
-              onCreate={handleCreate}
+              submitText={TEXT.events.create}
+              sendingText={TEXT.events.creating}
+              onSubmit={handleCreate}
               onCancel={() => setAdding(false)}
             />
           ) : (

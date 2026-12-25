@@ -40,6 +40,7 @@ import {
   createGetGuestEventHandler,
   createListEventsHandler,
   createReplaceGuestLinkHandler,
+  createUpdateEventHandler,
 } from "./events/events.handler.ts";
 import { handleError } from "./error-handler.ts";
 import type { EventDetails } from "./events/events.interface.ts";
@@ -47,6 +48,7 @@ import {
   createEventSchema,
   eventParamsSchema,
   guestParamsSchema,
+  updateEventSchema,
   type EventParams,
   type GuestParams,
 } from "./events/events.schema.ts";
@@ -155,6 +157,12 @@ export async function buildApp({
     EVENT_PATH,
     { schema: eventParamsSchema, preHandler: requireUser },
     createGetEventHandler(eventsService),
+  );
+
+  app.put<{ Params: EventParams; Body: EventDetails }>(
+    EVENT_PATH,
+    { schema: updateEventSchema, preHandler: requireUser },
+    createUpdateEventHandler(eventsService),
   );
 
   app.delete<{ Params: EventParams }>(

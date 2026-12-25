@@ -39,6 +39,7 @@ function setUp(status: PhotoStatus = "processing", today = EVENT_DATE) {
   files.set(originalKey(EVENT_ID, PHOTO_ID), TINY_JPEG);
 
   return {
+    faceFinder,
     files,
     images,
     photos,
@@ -89,6 +90,22 @@ describe("photo processing", () => {
         embeddings: [EMBEDDING, EMBEDDING],
       },
     ]);
+  });
+
+  it("uses the new event date when it changes while finding faces", async () => {
+    const { faceFinder, photos, savedFaces, service } = setUp();
+    faceFinder.findFaces = async () => {
+      photos.set(PHOTO_ID, {
+        ...photos.get(PHOTO_ID)!,
+        eventDate: "2027-03-01",
+      });
+
+      return [EMBEDDING];
+    };
+
+    await service.process(PHOTO_ID);
+
+    assert.equal(savedFaces[0].deleteAfter, "2027-03-31");
   });
 
   it("creates no face data once the deletion date has passed", async () => {

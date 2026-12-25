@@ -25,6 +25,7 @@ async function setUp() {
       create: unused,
       list: unused,
       get: unused,
+      update: unused,
       delete: unused,
       replaceGuestToken: unused,
       getByGuestToken: nothing,

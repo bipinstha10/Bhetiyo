@@ -30,6 +30,7 @@ function setUp() {
 
       return true;
     },
+    update: async () => event,
     delete: async () => {},
     findByGuestToken: async (guestToken) =>
       event.guestToken === guestToken ? event : null,

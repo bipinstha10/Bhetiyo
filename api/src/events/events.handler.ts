@@ -45,6 +45,30 @@ export function createGetEventHandler(service: EventsService) {
   };
 }
 
+export function createUpdateEventHandler(
+  service: Pick<EventsService, "update">,
+) {
+  return async (
+    request: FastifyRequest<{ Params: EventParams; Body: EventDetails }>,
+    reply: FastifyReply,
+  ) => {
+    const user = getCurrentUser(request);
+    const event = await service.update(
+      user.id,
+      request.params.eventId,
+      request.body,
+    );
+
+    if (!event) {
+      return reply
+        .code(HTTP_STATUS.notFound)
+        .send({ message: EVENT_MESSAGE.notFound });
+    }
+
+    return reply.code(HTTP_STATUS.ok).send(event);
+  };
+}
+
 export function createDeleteEventHandler(
   service: Pick<EventsService, "delete">,
 ) {

@@ -18,6 +18,7 @@ function setUp() {
   const repository: EventsRepository = {
     create: unused,
     listByOwner: unused,
+    update: unused,
     setGuestToken: unused,
     findByGuestToken: unused,
     findOwned: async (ownerId, id) =>

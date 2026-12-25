@@ -1,5 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Database } from "../db.ts";
+import { faces } from "../faces/faces.model.ts";
 import type { EventsRepository } from "./events.interface.ts";
 import { events } from "./events.model.ts";
 
@@ -37,6 +38,28 @@ export function createEventsRepository(database: Database): EventsRepository {
         .limit(1);
 
       return found ?? null;
+    },
+
+    // Together, so face data never keeps a deletion date from an old event date.
+    async update(ownerId, eventId, { name, date }, deleteFacesAfter) {
+      return database.transaction(async (transaction) => {
+        const [updated] = await transaction
+          .update(events)
+          .set({ name, date })
+          .where(and(eq(events.id, eventId), eq(events.ownerId, ownerId)))
+          .returning(eventColumns);
+
+        if (!updated) {
+          return null;
+        }
+
+        await transaction
+          .update(faces)
+          .set({ deleteAfter: deleteFacesAfter })
+          .where(eq(faces.eventId, eventId));
+
+        return updated;
+      });
     },
 
     async setGuestToken(ownerId, eventId, guestToken) {

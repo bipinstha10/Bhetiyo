@@ -8,3 +8,6 @@ export const PHOTO_REFRESH_MS = 3000;
 
 // Large enough to stay sharp on a printed sign.
 export const QR_CODE_PIXELS = 1024;
+
+// Same period as the API.
+export const FACE_RETENTION_DAYS = 30;

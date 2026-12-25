@@ -23,12 +23,31 @@ export function getEvent(
   });
 }
 
-export function createEvent({ name, date }: EventDetails): Promise<OwnedEvent> {
-  return request<OwnedEvent>("/events", {
-    method: "POST",
+function sendDetails(
+  method: "POST" | "PUT",
+  path: string,
+  { name, date }: EventDetails,
+): Promise<OwnedEvent> {
+  return request<OwnedEvent>(path, {
+    method,
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ name, date }),
   });
+}
+
+export function createEvent(details: EventDetails): Promise<OwnedEvent> {
+  return sendDetails("POST", "/events", details);
+}
+
+export function updateEvent(
+  eventId: string,
+  details: EventDetails,
+): Promise<OwnedEvent> {
+  return sendDetails(
+    "PUT",
+    `/events/${encodeURIComponent(eventId)}`,
+    details,
+  );
 }
 
 export function deleteEvent(eventId: string): Promise<void> {

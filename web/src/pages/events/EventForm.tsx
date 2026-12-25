@@ -4,11 +4,20 @@ import { TEXT } from "../../text.ts";
 import { EVENT_NAME_MAX_LENGTH, NOT_ONLY_SPACES } from "./events.constants.ts";
 
 interface EventFormProps {
-  onCreate: (details: EventDetails) => Promise<void>;
+  initial?: EventDetails;
+  submitText: string;
+  sendingText: string;
+  onSubmit: (details: EventDetails) => Promise<void>;
   onCancel: () => void;
 }
 
-export function EventForm({ onCreate, onCancel }: EventFormProps) {
+export function EventForm({
+  initial,
+  submitText,
+  sendingText,
+  onSubmit,
+  onCancel,
+}: EventFormProps) {
   const [sending, setSending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -17,7 +26,7 @@ export function EventForm({ onCreate, onCancel }: EventFormProps) {
     setSending(true);
 
     try {
-      await onCreate({
+      await onSubmit({
         name: String(fields.get("name")),
         date: String(fields.get("date")),
       });
@@ -33,6 +42,7 @@ export function EventForm({ onCreate, onCancel }: EventFormProps) {
         <input
           type="text"
           name="name"
+          defaultValue={initial?.name}
           autoComplete="off"
           maxLength={EVENT_NAME_MAX_LENGTH}
           pattern={NOT_ONLY_SPACES}
@@ -47,6 +57,7 @@ export function EventForm({ onCreate, onCancel }: EventFormProps) {
         <input
           type="date"
           name="date"
+          defaultValue={initial?.date}
           aria-describedby="date-note"
           required
         />
@@ -56,7 +67,7 @@ export function EventForm({ onCreate, onCancel }: EventFormProps) {
       </p>
 
       <button type="submit" className="button" disabled={sending}>
-        {sending ? TEXT.events.creating : TEXT.events.create}
+        {sending ? sendingText : submitText}
       </button>
       <button
         type="button"

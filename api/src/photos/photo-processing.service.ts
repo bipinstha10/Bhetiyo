@@ -33,9 +33,21 @@ export function createPhotoProcessingService({
   now = () => new Date(),
 }: PhotoProcessingDependencies) {
   async function saveFaces(photo: StoredPhoto, preview: Buffer): Promise<void> {
-    const deleteAfter = faceDeletionDate(photo.eventDate);
-
     // Too late to keep face data for this event, so don't create any.
+    if (isPast(faceDeletionDate(photo.eventDate), now())) {
+      return;
+    }
+
+    const embeddings = await faceFinder.findFaces(preview);
+    // Finding faces takes a while, and the event date may have changed since.
+    const latest = await repository.find(photo.id);
+
+    if (!latest) {
+      return;
+    }
+
+    const deleteAfter = faceDeletionDate(latest.eventDate);
+
     if (isPast(deleteAfter, now())) {
       return;
     }
@@ -44,7 +56,7 @@ export function createPhotoProcessingService({
       photoId: photo.id,
       eventId: photo.eventId,
       deleteAfter,
-      embeddings: await faceFinder.findFaces(preview),
+      embeddings,
     });
   }
 
