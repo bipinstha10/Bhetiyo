@@ -87,6 +87,7 @@ interface AppDependencies {
   searchService: SearchService;
   photoLinks: PhotoLinks;
   rateLimitRedis?: Redis;
+  trustedProxies?: string;
 }
 
 export async function buildApp({
@@ -99,8 +100,10 @@ export async function buildApp({
   searchService,
   photoLinks,
   rateLimitRedis,
+  trustedProxies,
 }: AppDependencies) {
-  const app = Fastify();
+  // Rate limits need the visitor's address, not the address of nginx.
+  const app = Fastify({ trustProxy: trustedProxies ?? false });
 
   const requireUser = createRequireUser(sessionsService);
   const requireOwnedEvent = createRequireOwnedEvent(eventsService);

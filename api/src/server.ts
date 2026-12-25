@@ -1,11 +1,13 @@
 import { buildApp } from "./app.ts";
 import {
+  API_HOST,
   API_PORT,
   COOKIE_SECURE,
   FACE_SERVICE_URL,
   PHOTO_LINK_SECRET,
   PHOTO_STORAGE_DIR,
   REDIS,
+  TRUSTED_PROXIES,
 } from "./config.ts";
 import { db } from "./db.ts";
 import { createHealthRepository } from "./health/health.repository.ts";
@@ -51,15 +53,16 @@ const app = await buildApp({
   searchService,
   photoLinks: createPhotoLinks(PHOTO_LINK_SECRET),
   rateLimitRedis: redis,
+  trustedProxies: TRUSTED_PROXIES,
 });
 
 try {
   await app.listen({
     port: API_PORT,
-    host: "127.0.0.1",
+    host: API_HOST,
   });
 
-  console.log(`Server running at http://127.0.0.1:${API_PORT}`);
+  console.log(`Server running at http://${API_HOST}:${API_PORT}`);
 } catch (error) {
   app.log.error(error);
   process.exit(1);

@@ -7,7 +7,7 @@ import { createPhotoLinks } from "./photos/photo-links.ts";
 
 const SECRET = "secret-query-value";
 
-function buildFailingApp() {
+function buildFailingApp(trustedProxies?: string) {
   const fail = async (): Promise<never> => {
     throw new Error(`Failed query: ${SECRET}`, {
       cause: new Error("database unavailable"),
@@ -29,6 +29,7 @@ function buildFailingApp() {
     healthService: { isHealthy: fail },
     sessionsService: { start: fail, getUser: fail, end: fail },
     cookieSecure: false,
+    trustedProxies,
   });
 }
 
@@ -58,4 +59,23 @@ it("still explains invalid input", async () => {
 
   assert.equal(response.statusCode, HTTP_STATUS.badRequest);
   assert.match(response.json().message, /password/);
+});
+
+it("believes a forwarded address only from a trusted proxy", async () => {
+  async function seenAddress(trustedProxies?: string) {
+    const app = await buildFailingApp(trustedProxies);
+    app.get("/address", async (request) => request.ip);
+
+    const response = await app.inject({
+      url: "/address",
+      remoteAddress: "172.18.0.5",
+      headers: { "x-forwarded-for": "198.51.100.1, 203.0.113.7" },
+    });
+
+    return response.body;
+  }
+
+  assert.equal(await seenAddress(), "172.18.0.5");
+  assert.equal(await seenAddress("uniquelocal"), "203.0.113.7");
+  assert.equal(await seenAddress("10.0.0.0/8"), "172.18.0.5");
 });

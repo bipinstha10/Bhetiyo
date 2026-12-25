@@ -24,6 +24,12 @@ function requiredPort(name: string): number {
 
 export const API_PORT = requiredPort("API_PORT");
 
+// Only reachable from this machine unless a container opens it up.
+export const API_HOST = process.env.API_HOST || "127.0.0.1";
+
+// Addresses of nginx, or a name such as "uniquelocal" for private networks.
+export const TRUSTED_PROXIES = process.env.TRUSTED_PROXIES || undefined;
+
 export const POSTGRES = {
   host: requiredEnv("POSTGRES_HOST"),
   port: requiredPort("POSTGRES_PORT"),
