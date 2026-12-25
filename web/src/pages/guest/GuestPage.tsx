@@ -8,6 +8,7 @@ import {
   type GuestEvent,
 } from "../../api/guest.ts";
 import { Layout } from "../../components/Layout.tsx";
+import { formatDate } from "../../format-date.ts";
 import { shrinkSelfie } from "../../images/shrink-selfie.ts";
 import { TEXT } from "../../text.ts";
 import { PhotoResults } from "./PhotoResults.tsx";
@@ -24,11 +25,6 @@ type SearchState =
   | { step: "done"; photos: FoundPhoto[] };
 
 const EMPTY_FORM: SearchState = { step: "form", problem: null };
-
-const dateFormat = new Intl.DateTimeFormat("en", {
-  dateStyle: "long",
-  timeZone: "UTC",
-});
 
 function useGuestEvent(guestToken: string) {
   const [state, setState] = useState<EventState>({ step: "loading" });
@@ -107,7 +103,7 @@ export function GuestPage() {
     <Layout>
       <p className="event">
         <strong>{state.event.name}</strong>
-        <span>{dateFormat.format(new Date(state.event.date))}</span>
+        <span>{formatDate(state.event.date)}</span>
       </p>
 
       {search.step === "form" && (
