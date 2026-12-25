@@ -5,3 +5,6 @@ export const PHOTO_MAX_BYTES = 25 * 1024 * 1024;
 
 export const PHOTO_TYPE = "image/jpeg";
 export const PHOTO_REFRESH_MS = 3000;
+
+// Large enough to stay sharp on a printed sign.
+export const QR_CODE_PIXELS = 1024;

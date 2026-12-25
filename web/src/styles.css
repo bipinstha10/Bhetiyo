@@ -177,6 +177,15 @@ h1:focus {
   font-size: 1.25rem;
 }
 
+.qr-code {
+  display: block;
+  width: 100%;
+  max-width: 15rem;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 0.5rem;
+}
+
 .guest-link .note {
   margin: 0 0 1rem;
 }

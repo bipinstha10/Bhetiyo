@@ -72,6 +72,10 @@ export const TEXT = {
     warning: "Anyone with the link can search this event, so share it only with guests.",
     create: "Create guest link",
     creating: "Creating the link…",
+    qrAlt: "QR code that opens the guest link",
+    qrFileName: (eventName: string) => `${eventName} QR code.png`,
+    qrFailed: "Could not make the QR code. Refresh the page to try again.",
+    saveQr: "Save QR code",
     label: "Link for guests",
     share: "Share link",
     copy: "Copy link",
@@ -79,7 +83,7 @@ export const TEXT = {
     copyFailed: "Could not copy. Press and hold the link to copy it.",
     replace: "Replace link",
     confirmReplace:
-      "Replace the guest link? The old link will stop working for everyone who has it.",
+      "Replace the guest link? The old link and any printed QR codes will stop working.",
   },
   guest: {
     loading: "Opening the event…",

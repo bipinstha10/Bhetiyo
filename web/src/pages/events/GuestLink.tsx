@@ -4,6 +4,7 @@ import { replaceGuestLink, type OwnedEvent } from "../../api/events.ts";
 import { copyText } from "../../copy-text.ts";
 import { GUEST_ROUTE } from "../../routes.constants.ts";
 import { TEXT } from "../../text.ts";
+import { QrCode } from "./QrCode.tsx";
 import { useProblem } from "./use-problem.ts";
 
 interface GuestLinkProps {
@@ -74,6 +75,8 @@ export function GuestLink({ event, onReplaced }: GuestLinkProps) {
 
       {url ? (
         <>
+          <QrCode url={url} eventName={event.name} />
+
           <label className="field">
             <span>{TEXT.guestLink.label}</span>
             <input
