@@ -167,6 +167,24 @@ h1:focus {
   overflow-wrap: anywhere;
 }
 
+.panel.guest-link {
+  margin-top: 1.75rem;
+  padding-bottom: 1.25rem;
+}
+
+.guest-link h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.guest-link .note {
+  margin: 0 0 1rem;
+}
+
+.guest-link .button + .button-quiet {
+  margin-top: 0.25rem;
+}
+
 .photo-count {
   margin: 1.75rem 0 0.75rem;
   font-size: 1.25rem;
@@ -358,4 +376,13 @@ h1 + .panel {
   .marigold {
     animation: none;
   }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

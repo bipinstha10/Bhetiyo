@@ -12,6 +12,7 @@ import { EVENTS_ROUTE } from "../../routes.constants.ts";
 import { TEXT } from "../../text.ts";
 import { EventPhotos } from "./EventPhotos.tsx";
 import { PHOTO_REFRESH_MS } from "./events.constants.ts";
+import { GuestLink } from "./GuestLink.tsx";
 import { PhotoUpload } from "./PhotoUpload.tsx";
 import { isLoggedOut, useProblem } from "./use-problem.ts";
 
@@ -116,6 +117,10 @@ export function EventPage() {
             eventId={eventId}
             onUploaded={addPhoto}
             onLoggedOut={handleError}
+          />
+          <GuestLink
+            event={event}
+            onReplaced={(guestToken) => setEvent({ ...event, guestToken })}
           />
           <EventPhotos photos={photos} />
         </>

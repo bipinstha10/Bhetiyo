@@ -30,3 +30,13 @@ export function createEvent({ name, date }: EventDetails): Promise<OwnedEvent> {
     body: JSON.stringify({ name, date }),
   });
 }
+
+// Any earlier link to this event stops working.
+export async function replaceGuestLink(eventId: string): Promise<string> {
+  const { guestToken } = await request<{ guestToken: string }>(
+    `/events/${encodeURIComponent(eventId)}/guest-link`,
+    { method: "POST" },
+  );
+
+  return guestToken;
+}

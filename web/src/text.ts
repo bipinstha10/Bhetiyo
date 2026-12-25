@@ -66,6 +66,21 @@ export const TEXT = {
     previewGone: "Refresh the page to see this photo",
     photoAlt: (position: number) => `Photo ${position}`,
   },
+  guestLink: {
+    heading: "Guest link",
+    intro: "Guests open this link and take a selfie to find their photos.",
+    warning: "Anyone with the link can search this event, so share it only with guests.",
+    create: "Create guest link",
+    creating: "Creating the link…",
+    label: "Link for guests",
+    share: "Share link",
+    copy: "Copy link",
+    copied: "Link copied",
+    copyFailed: "Could not copy. Press and hold the link to copy it.",
+    replace: "Replace link",
+    confirmReplace:
+      "Replace the guest link? The old link will stop working for everyone who has it.",
+  },
   guest: {
     loading: "Opening the event…",
     linkProblem: "We can’t open this event",
