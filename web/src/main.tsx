@@ -1,15 +1,27 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
+import { AuthPage } from "./pages/auth/AuthPage.tsx";
+import { EventsPage } from "./pages/events/EventsPage.tsx";
 import { GuestPage } from "./pages/guest/GuestPage.tsx";
 import { MessagePage } from "./pages/MessagePage.tsx";
-import { GUEST_ROUTE, HOME_ROUTE } from "./routes.constants.ts";
+import {
+  EVENTS_ROUTE,
+  GUEST_ROUTE,
+  HOME_ROUTE,
+  LOGIN_ROUTE,
+  SIGNUP_ROUTE,
+} from "./routes.constants.ts";
 import "./styles.css";
 import { TEXT } from "./text.ts";
 
 const router = createBrowserRouter([
   { path: HOME_ROUTE, element: <MessagePage {...TEXT.home} /> },
   { path: GUEST_ROUTE, element: <GuestPage /> },
+  // Keys keep a problem on one form from showing up on the other.
+  { path: LOGIN_ROUTE, element: <AuthPage key="login" mode="login" /> },
+  { path: SIGNUP_ROUTE, element: <AuthPage key="signup" mode="signup" /> },
+  { path: EVENTS_ROUTE, element: <EventsPage /> },
   { path: "*", element: <MessagePage {...TEXT.notFound} /> },
 ]);
 

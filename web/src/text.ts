@@ -11,6 +11,31 @@ export const TEXT = {
     title: "Page not found",
     body: "Check the link, or ask your photographer to share it again.",
   },
+  auth: {
+    email: "Email",
+    password: "Password",
+    passwordRule: (length: number) => `Use at least ${length} characters.`,
+    invalidDetails: "Check your email and password, then try again.",
+  },
+  login: {
+    heading: "Welcome back",
+    intro: "Log in to add photos and share your events.",
+    submit: "Log in",
+    sending: "Logging in…",
+    other: "New here? Create an account",
+  },
+  signup: {
+    heading: "Create your account",
+    intro: "For photographers. Guests only need the link you share.",
+    submit: "Create account",
+    sending: "Creating your account…",
+    other: "Already have an account? Log in",
+  },
+  events: {
+    heading: "Your events",
+    loggedInAs: (email: string) => `Logged in as ${email}`,
+    logOut: "Log out",
+  },
   guest: {
     loading: "Opening the event…",
     linkProblem: "We can’t open this event",

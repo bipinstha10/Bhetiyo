@@ -1,11 +1,22 @@
 import { TEXT } from "../text.ts";
+import { HTTP_STATUS } from "./http.constants.ts";
 
 export const API_PREFIX = "/api";
 
 // The API writes these messages for people. Others, such as 400 and 500, are not.
-const READABLE_STATUSES: readonly number[] = [403, 404, 415, 422, 429, 503];
+const READABLE_STATUSES: readonly number[] = [
+  401, 403, 404, 409, 415, 422, 429, 503,
+];
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  // Missing when the API could not be reached.
+  readonly status?: number;
+
+  constructor(message: string, status?: number) {
+    super(message);
+    this.status = status;
+  }
+}
 
 async function readMessage(response: Response): Promise<string> {
   if (!READABLE_STATUSES.includes(response.status)) {
@@ -38,7 +49,11 @@ export async function request<Result>(
   }
 
   if (!response.ok) {
-    throw new ApiError(await readMessage(response));
+    throw new ApiError(await readMessage(response), response.status);
+  }
+
+  if (response.status === HTTP_STATUS.noContent) {
+    return undefined as Result;
   }
 
   return (await response.json()) as Result;
