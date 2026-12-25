@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import type { EventDetails } from "../../api/events.ts";
 import { TEXT } from "../../text.ts";
 import { EVENT_NAME_MAX_LENGTH, NOT_ONLY_SPACES } from "./events.constants.ts";
@@ -6,14 +6,17 @@ import { EVENT_NAME_MAX_LENGTH, NOT_ONLY_SPACES } from "./events.constants.ts";
 interface EventFormProps {
   initial?: EventDetails;
   submitText: string;
+  submitIcon?: ReactNode;
   sendingText: string;
   onSubmit: (details: EventDetails) => Promise<void>;
-  onCancel: () => void;
+  // Left out where the form can be closed in another way.
+  onCancel?: () => void;
 }
 
 export function EventForm({
   initial,
   submitText,
+  submitIcon,
   sendingText,
   onSubmit,
   onCancel,
@@ -67,16 +70,19 @@ export function EventForm({
       </p>
 
       <button type="submit" className="button" disabled={sending}>
+        {submitIcon}
         {sending ? sendingText : submitText}
       </button>
-      <button
-        type="button"
-        className="button-quiet"
-        disabled={sending}
-        onClick={onCancel}
-      >
-        {TEXT.events.cancel}
-      </button>
+      {onCancel && (
+        <button
+          type="button"
+          className="button-quiet"
+          disabled={sending}
+          onClick={onCancel}
+        >
+          {TEXT.events.cancel}
+        </button>
+      )}
     </form>
   );
 }

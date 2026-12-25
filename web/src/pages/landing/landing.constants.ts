@@ -1,6 +1,8 @@
 // How far a photo lags behind the page as it scrolls.
 export const PARALLAX = { backdrop: 0.2, frame: 0.1 } as const;
 
+export const OPENING_SEEN_KEY = "landing-opening-seen";
+
 // Times are in seconds and turns in radians.
 export const RING = {
   // Photos still missing after this are left to appear when they arrive.
@@ -33,6 +35,19 @@ export const RING = {
   narrowBelow: 768,
   // Degrees each photo leans, repeated around the ring.
   tilts: [-5, 3, -2, 6, -4, 2, -6, 4, -3],
+} as const;
+
+// Felt as each photo lands on the pile.
+export const VIBRATION = {
+  // In seconds. It must be over before the next photo lands.
+  shakeTime: 0.11,
+  swings: 2,
+  // In pixels. The last photo lands hardest.
+  distance: 6,
+  lastDistance: 10,
+  // How long the phone itself vibrates, in milliseconds.
+  pulse: 20,
+  lastPulse: 50,
 } as const;
 
 // In seconds. A click must be over before the next photo lands.

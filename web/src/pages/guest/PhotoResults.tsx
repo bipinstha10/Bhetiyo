@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FoundPhoto } from "../../api/guest.ts";
+import { Modal } from "../../components/Modal.tsx";
 import { TEXT } from "../../text.ts";
 
 interface PhotoTileProps {
@@ -40,42 +41,27 @@ interface PhotoViewerProps {
 }
 
 function PhotoViewer({ photo, position, onClose }: PhotoViewerProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-
   return (
-    <dialog
-      ref={dialog}
-      className="viewer"
-      aria-label={TEXT.guest.photoAlt(position)}
+    <Modal
+      title={TEXT.guest.photoAlt(position)}
+      showHeader={false}
+      className="photo-modal"
       onClose={onClose}
     >
       <img src={photo.previewUrl} alt={TEXT.guest.photoAlt(position)} />
-      <div className="viewer-actions">
+      <div className="photo-actions">
         <a className="button" href={photo.originalUrl} download>
           {TEXT.guest.save}
         </a>
-        <button
-          type="button"
-          className="button-quiet"
-          onClick={() => dialog.current?.close()}
-        >
+        <button type="button" className="button-quiet" onClick={onClose}>
           {TEXT.guest.close}
         </button>
       </div>
-    </dialog>
+    </Modal>
   );
 }
 
-interface PhotoResultsProps {
-  photos: FoundPhoto[];
-  onSearchAgain: () => void;
-}
-
-export function PhotoResults({ photos, onSearchAgain }: PhotoResultsProps) {
+export function PhotoResults({ photos }: { photos: FoundPhoto[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const openPhoto = openIndex === null ? undefined : photos[openIndex];
@@ -115,10 +101,6 @@ export function PhotoResults({ photos, onSearchAgain }: PhotoResultsProps) {
           ))}
         </ul>
       )}
-
-      <button type="button" className="button" onClick={onSearchAgain}>
-        {TEXT.guest.searchAgain}
-      </button>
 
       {openPhoto && openIndex !== null && (
         <PhotoViewer

@@ -28,7 +28,7 @@ export function DeleteEvent({ event }: { event: OwnedEvent }) {
   }
 
   return (
-    <div className="delete-event">
+    <>
       {problem && (
         <p className="problem" role="alert">
           {problem}
@@ -42,6 +42,6 @@ export function DeleteEvent({ event }: { event: OwnedEvent }) {
       >
         {deleting ? TEXT.event.deletingEvent : TEXT.event.deleteEvent}
       </button>
-    </div>
+    </>
   );
 }

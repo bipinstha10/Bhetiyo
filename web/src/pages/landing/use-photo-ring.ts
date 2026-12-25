@@ -1,7 +1,9 @@
 import { useEffect, useState, type RefObject } from "react";
 import { RING } from "./landing.constants.ts";
+import { markOpeningPlayed, shouldPlayOpening } from "./opening.ts";
 import { prefersReducedMotion } from "./reduced-motion.ts";
 import { createShutterSound } from "./shutter-sound.ts";
+import { shakeOffset, vibratePhone } from "./vibration.ts";
 
 const FULL_TURN = Math.PI * 2;
 const LONGEST_STEP = 0.05;
@@ -35,9 +37,11 @@ function overshoot(progress: number): number {
 
 // Piles up the photos, opens the pile into a ring, then keeps the ring turning.
 // Each photo lands with a camera click, if the browser allows sound.
+// On the way back from another page, the ring is already open and turning.
 // Returns true once the pile starts to open.
 export function usePhotoRing(ring: RefObject<HTMLElement | null>): boolean {
-  const [open, setOpen] = useState(prefersReducedMotion);
+  const [plays] = useState(() => !prefersReducedMotion() && shouldPlayOpening());
+  const [open, setOpen] = useState(!plays);
 
   useEffect(() => {
     const element = ring.current;
@@ -48,24 +52,25 @@ export function usePhotoRing(ring: RefObject<HTMLElement | null>): boolean {
 
     const cards = [...element.children] as HTMLImageElement[];
     const still = prefersReducedMotion();
-    const shutter = still ? null : createShutterSound();
+    const shutter = plays ? createShutterSound() : null;
     let radiusX = 0;
     let radiusY = 0;
     let frameId = 0;
     let previous: number | null = null;
-    let elapsed = 0;
-    let landed = 0;
+    let elapsed = plays ? 0 : RING.openAt + RING.openTime;
+    let landed = plays ? 0 : cards.length;
     let scrolled = window.scrollY;
     let pushSpeed = 0;
     let pushedTurn = 0;
     let touchY: number | null = null;
-    let started = false;
+    let started = !plays;
+    let opened = !plays;
 
     // The opening covers the screen and stops scrolling, so it must be in view.
     // Browsers would otherwise return to where the visitor was before a refresh.
     const previousRestoration = history.scrollRestoration;
 
-    if (!still) {
+    if (plays) {
       history.scrollRestoration = "manual";
       window.scrollTo({ top: 0, behavior: "instant" });
       scrolled = 0;
@@ -73,9 +78,11 @@ export function usePhotoRing(ring: RefObject<HTMLElement | null>): boolean {
 
     // Waits for the photos and the sound, so that no photo lands empty or
     // without its click. If the browser blocks sound, the opening is silent.
-    void Promise.all([loadPhotos(cards), shutter?.ready()]).then(() => {
-      started = true;
-    });
+    if (plays) {
+      void Promise.all([loadPhotos(cards), shutter?.ready()]).then(() => {
+        started = true;
+      });
+    }
 
     function measure() {
       const { clientWidth, clientHeight } = element!;
@@ -93,6 +100,9 @@ export function usePhotoRing(ring: RefObject<HTMLElement | null>): boolean {
         Math.max(0, seconds - RING.openAt) * RING.turnPerSecond +
         scrolled * RING.turnPerPixel -
         pushedTurn;
+
+      const shake = shakeOffset(seconds, cards.length);
+      element!.style.translate = `${shake.toFixed(1)}px 0`;
 
       cards.forEach((card, index) => {
         const dropped = easeOut(
@@ -127,9 +137,14 @@ export function usePhotoRing(ring: RefObject<HTMLElement | null>): boolean {
       if (landed < cards.length && elapsed >= landsAt(landed)) {
         landed += 1;
         shutter?.click(landed === cards.length);
+        vibratePhone(landed === cards.length);
       }
 
-      setOpen(elapsed >= RING.openAt);
+      if (!opened && elapsed >= RING.openAt) {
+        opened = true;
+        markOpeningPlayed();
+        setOpen(true);
+      }
 
       frameId = requestAnimationFrame(tick);
     }
@@ -175,6 +190,7 @@ export function usePhotoRing(ring: RefObject<HTMLElement | null>): boolean {
 
     const handleResize = still ? drawStill : measure;
     handleResize();
+    draw(elapsed);
     window.addEventListener("resize", handleResize);
 
     // Nothing moves while the ring is off the screen.
@@ -204,7 +220,7 @@ export function usePhotoRing(ring: RefObject<HTMLElement | null>): boolean {
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchmove", handleTouchMove);
     };
-  }, [ring]);
+  }, [ring, plays]);
 
   return open;
 }

@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { LOGIN_ROUTE } from "../routes.constants.ts";
+import { HOME_ROUTE, LOGIN_ROUTE } from "../routes.constants.ts";
 import { TEXT } from "../text.ts";
 import { WHITE_LOGO_URL } from "./layout.constants.ts";
 import { SITE_LINKS } from "./site-links.constants.ts";
@@ -14,6 +14,9 @@ export function SiteFooter() {
         </div>
         <nav aria-label={TEXT.footer.navLabel}>
           <ul>
+            <li>
+              <Link to={HOME_ROUTE}>{TEXT.menu.home}</Link>
+            </li>
             {SITE_LINKS.map(({ to, label }) => (
               <li key={to}>
                 <Link to={to}>{label}</Link>

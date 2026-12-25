@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { generatePath } from "react-router";
 import { replaceGuestLink, type OwnedEvent } from "../../api/events.ts";
+import { Modal } from "../../components/Modal.tsx";
 import { copyText } from "../../copy-text.ts";
 import { GUEST_ROUTE } from "../../routes.constants.ts";
 import { TEXT } from "../../text.ts";
@@ -20,12 +21,13 @@ export function GuestLink({ event, onReplaced }: GuestLinkProps) {
   const link = useRef<HTMLInputElement>(null);
   const { problem, clearProblem, handleError } = useProblem();
   const [sending, setSending] = useState(false);
-  const [copyResult, setCopyResult] = useState<string | null>(null);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const [showQr, setShowQr] = useState(false);
   const url = event.guestToken && toGuestUrl(event.guestToken);
 
   async function replace() {
     clearProblem();
-    setCopyResult(null);
+    setCopied(null);
     setSending(true);
 
     try {
@@ -45,10 +47,7 @@ export function GuestLink({ event, onReplaced }: GuestLinkProps) {
 
   async function handleCopy() {
     if (link.current) {
-      const copied = await copyText(link.current);
-      setCopyResult(
-        copied ? TEXT.guestLink.copied : TEXT.guestLink.copyFailed,
-      );
+      setCopied(await copyText(link.current));
     }
   }
 
@@ -75,50 +74,72 @@ export function GuestLink({ event, onReplaced }: GuestLinkProps) {
 
       {url ? (
         <>
-          <label className="field">
-            <span>{TEXT.guestLink.label}</span>
-            <input
-              ref={link}
-              type="text"
-              value={url}
-              readOnly
-              onFocus={(focus) => focus.target.select()}
-            />
-          </label>
+          <div className="link-row">
+            <label className="field">
+              <span>{TEXT.guestLink.label}</span>
+              <input
+                ref={link}
+                type="text"
+                value={url}
+                readOnly
+                onFocus={(focus) => focus.target.select()}
+              />
+            </label>
+            <button
+              type="button"
+              className="button"
+              disabled={sending}
+              onClick={handleCopy}
+            >
+              {copied ? TEXT.guestLink.copied : TEXT.guestLink.copy}
+            </button>
+          </div>
+          <p
+            className={copied === false ? "note copy-failed" : "visually-hidden"}
+            role="status"
+          >
+            {copied && TEXT.guestLink.copied}
+            {copied === false && TEXT.guestLink.copyFailed}
+          </p>
 
           {"share" in navigator && (
             <button
               type="button"
-              className="button"
+              className="button-quiet"
               disabled={sending}
               onClick={() => handleShare(url)}
             >
               {TEXT.guestLink.share}
             </button>
           )}
-          <button
-            type="button"
-            className={"share" in navigator ? "button-quiet" : "button"}
-            disabled={sending}
-            onClick={handleCopy}
-          >
-            {copyResult ?? TEXT.guestLink.copy}
-          </button>
-          <span className="visually-hidden" role="status">
-            {copyResult}
-          </span>
-          <details className="qr-details">
-            <summary>{TEXT.guestLink.showQr}</summary>
-            <QrCode url={url} eventName={event.name} />
-          </details>
-          <button
-            type="button"
-            className="button-quiet"
-            disabled={sending}
-            onClick={handleReplace}
-          >
-            {sending ? TEXT.guestLink.creating : TEXT.guestLink.replace}
-          </button>
+
+          <div className="button-row">
+            <button
+              type="button"
+              className="button-quiet"
+              aria-haspopup="dialog"
+              onClick={() => setShowQr(true)}
+            >
+              {TEXT.guestLink.showQr}
+            </button>
+            <button
+              type="button"
+              className="button-quiet"
+              disabled={sending}
+              onClick={handleReplace}
+            >
+              {sending ? TEXT.guestLink.creating : TEXT.guestLink.replace}
+            </button>
+          </div>
+
+          {showQr && (
+            <Modal
+              title={TEXT.guestLink.showQr}
+              onClose={() => setShowQr(false)}
+            >
+              <QrCode url={url} eventName={event.name} />
+            </Modal>
+          )}
         </>
       ) : (
         <button

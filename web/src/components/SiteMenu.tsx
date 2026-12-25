@@ -53,7 +53,8 @@ export function SiteMenu() {
           <img src={ICON_URL} alt="" />
           {TEXT.menu.open}
         </button>
-        {open && (
+        {/* Always here, so that it can close smoothly. Hidden by the styles. */}
+        <div className="site-menu-panel">
           <ul className="site-menu-list">
             {SITE_LINKS.map(({ to, label }) => (
               <li key={to}>
@@ -63,7 +64,7 @@ export function SiteMenu() {
               </li>
             ))}
           </ul>
-        )}
+        </div>
       </nav>
       <Link className="site-login" to={LOGIN_ROUTE}>
         {TEXT.menu.logIn}

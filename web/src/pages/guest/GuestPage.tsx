@@ -102,10 +102,17 @@ export function GuestPage() {
 
   return (
     <Layout>
-      <p className="event">
-        <strong>{state.event.name}</strong>
-        <span>{formatDate(state.event.date)}</span>
-      </p>
+      <div className="event">
+        <p>
+          <strong>{state.event.name}</strong>
+          <span>{formatDate(state.event.date)}</span>
+        </p>
+        {search.step === "done" && (
+          <button type="button" className="button" onClick={startAgain}>
+            {TEXT.guest.searchAgain}
+          </button>
+        )}
+      </div>
 
       {search.step === "form" && (
         <SelfieForm
@@ -124,10 +131,7 @@ export function GuestPage() {
       )}
 
       {search.step === "done" && (
-        <PhotoResults
-          photos={search.photos}
-          onSearchAgain={startAgain}
-        />
+        <PhotoResults photos={search.photos} />
       )}
     </Layout>
   );

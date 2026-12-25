@@ -2,6 +2,7 @@
 export const TEXT = {
   appName: "Bhetiyo",
   tryAgain: "Try again",
+  close: "Close",
   somethingWrong: "Something went wrong. Check your connection and try again.",
   menu: {
     open: "Menu",
@@ -153,12 +154,29 @@ export const TEXT = {
     create: "Create event",
     creating: "Creating…",
     cancel: "Cancel",
-    loggedInAs: (email: string) => `Logged in as ${email}`,
     logOut: "Log out",
+  },
+  dashboard: {
+    navLabel: "Dashboard",
+    events: "Events",
+    account: "My account",
+    workspaceLabel: "Workspace",
+    accountLabel: "Account",
+    total: "Total events",
+    upcoming: "Coming up",
+    open: "Open to guests",
+    next: "Next event",
+    all: "All events",
+    search: "Search events",
+    noMatch: "No event has that name.",
+    access: {
+      open: "Guests can search",
+      noLink: "No guest link yet",
+      closed: "Search has ended",
+    },
   },
   event: {
     loading: "Opening the event…",
-    back: "All events",
     choose: "Add photos",
     chooseHint: "JPEG photos, up to 25 MB each. You can choose several at once.",
     uploading: (position: number, count: number) =>

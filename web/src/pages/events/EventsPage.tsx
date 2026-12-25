@@ -1,22 +1,19 @@
 import { useEffect, useState } from "react";
-import { generatePath, Link, useNavigate } from "react-router";
-import { getCurrentUser, logOut, type User } from "../../api/auth.ts";
+import { getCurrentUser, type User } from "../../api/auth.ts";
 import {
   createEvent,
   listEvents,
   type EventDetails,
   type OwnedEvent,
 } from "../../api/events.ts";
-import { Layout } from "../../components/Layout.tsx";
+import { DashboardLayout } from "../../components/DashboardLayout.tsx";
+import { PlusIcon } from "../../components/icons.tsx";
 import { LoadingScreen } from "../../components/LoadingScreen.tsx";
-import { formatDate } from "../../format-date.ts";
-import {
-  EVENT_ROUTE,
-  EVENTS_ROUTE,
-  LOGIN_ROUTE,
-} from "../../routes.constants.ts";
+import { Modal } from "../../components/Modal.tsx";
 import { TEXT } from "../../text.ts";
 import { EventForm } from "./EventForm.tsx";
+import { EventsOverview } from "./EventsOverview.tsx";
+import { useLogOut } from "./use-log-out.ts";
 import { useProblem } from "./use-problem.ts";
 
 interface Account {
@@ -25,9 +22,9 @@ interface Account {
 }
 
 export function EventsPage() {
-  const navigate = useNavigate();
   const [account, setAccount] = useState<Account | null>(null);
   const { problem, clearProblem, handleError } = useProblem();
+  const handleLogOut = useLogOut(handleError);
   const [adding, setAdding] = useState(false);
   const [loadCount, setLoadCount] = useState(0);
 
@@ -52,6 +49,16 @@ export function EventsPage() {
     setLoadCount((count) => count + 1);
   }
 
+  function openForm() {
+    clearProblem();
+    setAdding(true);
+  }
+
+  function closeForm() {
+    clearProblem();
+    setAdding(false);
+  }
+
   async function handleCreate(details: EventDetails) {
     clearProblem();
 
@@ -65,26 +72,25 @@ export function EventsPage() {
     }
   }
 
-  async function handleLogOut() {
-    clearProblem();
-
-    try {
-      await logOut();
-      navigate(LOGIN_ROUTE, { replace: true });
-    } catch (error) {
-      handleError(error);
-    }
-  }
+  const problemMessage = problem && (
+    <p className="problem" role="alert">
+      {problem}
+    </p>
+  );
 
   return (
-    <Layout logoRoute={EVENTS_ROUTE}>
-      <h1>{TEXT.events.heading}</h1>
+    <DashboardLayout email={account?.user.email} onLogOut={handleLogOut}>
+      <div className="dashboard-header">
+        <h1>{TEXT.events.heading}</h1>
+        {account && (
+          <button type="button" className="button" onClick={openForm}>
+            <PlusIcon />
+            {TEXT.events.add}
+          </button>
+        )}
+      </div>
 
-      {problem && (
-        <p className="problem" role="alert">
-          {problem}
-        </p>
-      )}
+      {!adding && problemMessage}
 
       {!account && !problem && (
         <LoadingScreen>
@@ -98,46 +104,24 @@ export function EventsPage() {
         </button>
       )}
 
-      {account && (
-        <>
-          {adding ? (
-            <EventForm
-              submitText={TEXT.events.create}
-              sendingText={TEXT.events.creating}
-              onSubmit={handleCreate}
-              onCancel={() => setAdding(false)}
-            />
-          ) : (
-            <button
-              type="button"
-              className="button"
-              onClick={() => setAdding(true)}
-            >
-              {TEXT.events.add}
-            </button>
-          )}
-
-          {account.events.length === 0 ? (
-            <p className="lead events-empty">{TEXT.events.none}</p>
-          ) : (
-            <ul className="events">
-              {account.events.map((event) => (
-                <li key={event.id}>
-                  <Link to={generatePath(EVENT_ROUTE, { eventId: event.id })}>
-                    <strong>{event.name}</strong>
-                    <span>{formatDate(event.date)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <p className="note">{TEXT.events.loggedInAs(account.user.email)}</p>
-          <button type="button" className="button-quiet" onClick={handleLogOut}>
-            {TEXT.events.logOut}
-          </button>
-        </>
+      {account && adding && (
+        <Modal title={TEXT.events.add} onClose={closeForm}>
+          {problemMessage}
+          <EventForm
+            submitText={TEXT.events.create}
+            submitIcon={<PlusIcon />}
+            sendingText={TEXT.events.creating}
+            onSubmit={handleCreate}
+          />
+        </Modal>
       )}
-    </Layout>
+
+      {account &&
+        (account.events.length === 0 ? (
+          <p className="lead events-empty">{TEXT.events.none}</p>
+        ) : (
+          <EventsOverview events={account.events} />
+        ))}
+    </DashboardLayout>
   );
 }

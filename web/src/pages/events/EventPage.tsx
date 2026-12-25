@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
+import { getCurrentUser, type User } from "../../api/auth.ts";
 import { getEvent, type OwnedEvent } from "../../api/events.ts";
 import {
   keepPreviewUrls,
   listPhotos,
   type EventPhoto,
 } from "../../api/photos.ts";
-import { Layout } from "../../components/Layout.tsx";
+import { DashboardLayout } from "../../components/DashboardLayout.tsx";
 import { LoadingScreen } from "../../components/LoadingScreen.tsx";
 import { formatDate } from "../../format-date.ts";
-import { EVENTS_ROUTE } from "../../routes.constants.ts";
 import { TEXT } from "../../text.ts";
 import { DeleteEvent } from "./DeleteEvent.tsx";
 import { EditEvent } from "./EditEvent.tsx";
@@ -17,11 +17,14 @@ import { EventPhotos } from "./EventPhotos.tsx";
 import { PHOTO_REFRESH_MS } from "./events.constants.ts";
 import { GuestLink } from "./GuestLink.tsx";
 import { PhotoUpload } from "./PhotoUpload.tsx";
+import { useLogOut } from "./use-log-out.ts";
 import { isLoggedOut, useProblem } from "./use-problem.ts";
 
 export function EventPage() {
   const { eventId = "" } = useParams();
   const { problem, clearProblem, handleError } = useProblem();
+  const handleLogOut = useLogOut(handleError);
+  const [user, setUser] = useState<User | null>(null);
   const [event, setEvent] = useState<OwnedEvent | null>(null);
   const [photos, setPhotos] = useState<EventPhoto[]>([]);
   // A refresh that started before a deletion must not bring the photo back.
@@ -33,8 +36,13 @@ export function EventPage() {
     const controller = new AbortController();
     const { signal } = controller;
 
-    Promise.all([getEvent(eventId, signal), listPhotos(eventId, signal)]).then(
-      ([loadedEvent, loadedPhotos]) => {
+    Promise.all([
+      getCurrentUser(signal),
+      getEvent(eventId, signal),
+      listPhotos(eventId, signal),
+    ]).then(
+      ([loadedUser, loadedEvent, loadedPhotos]) => {
+        setUser(loadedUser);
         setEvent(loadedEvent);
         setPhotos(loadedPhotos);
       },
@@ -100,11 +108,7 @@ export function EventPage() {
   }
 
   return (
-    <Layout width="wide" logoRoute={EVENTS_ROUTE}>
-      <Link className="back" to={EVENTS_ROUTE}>
-        {TEXT.event.back}
-      </Link>
-
+    <DashboardLayout email={user?.email} onLogOut={handleLogOut}>
       {problem && (
         <>
           <p className="problem" role="alert">
@@ -129,7 +133,10 @@ export function EventPage() {
               <h1>{event.name}</h1>
               <p className="lead">{formatDate(event.date)}</p>
             </div>
-            <EditEvent event={event} onSaved={setEvent} />
+            <div className="event-actions">
+              <EditEvent event={event} onSaved={setEvent} />
+              <DeleteEvent event={event} />
+            </div>
           </div>
           <div className="event-layout">
             <div className="event-upload">
@@ -151,9 +158,8 @@ export function EventPage() {
               />
             </div>
           </div>
-          <DeleteEvent event={event} />
         </>
       )}
-    </Layout>
+    </DashboardLayout>
   );
 }

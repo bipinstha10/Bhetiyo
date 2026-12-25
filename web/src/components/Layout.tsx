@@ -1,15 +1,15 @@
-import { useLayoutEffect, type ReactNode } from "react";
-import { Link, useLocation, useNavigationType } from "react-router";
+import type { ReactNode } from "react";
+import { Link } from "react-router";
 import { HOME_ROUTE } from "../routes.constants.ts";
 import { TEXT } from "../text.ts";
 import { LOGO_URL } from "./layout.constants.ts";
+import { useScrollToTop } from "./use-scroll-to-top.ts";
 
 interface LayoutProps {
   children: ReactNode;
   action?: ReactNode;
   footer?: ReactNode;
-  width?: "narrow" | "wide" | "full";
-  logoRoute?: string;
+  width?: "narrow" | "full";
   showLogo?: boolean;
 }
 
@@ -18,25 +18,15 @@ export function Layout({
   action,
   footer,
   width = "narrow",
-  logoRoute = HOME_ROUTE,
   showLogo = true,
 }: LayoutProps) {
-  const { key } = useLocation();
-  const navigationType = useNavigationType();
-
-  // A link opens its page at the top. Going back, and links within a page,
-  // are left to the browser.
-  useLayoutEffect(() => {
-    if (navigationType !== "POP") {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-  }, [key, navigationType]);
+  useScrollToTop();
 
   return (
     <div className={`page-${width}`}>
       <header className="brand">
         {showLogo && (
-          <Link className="logo" to={logoRoute}>
+          <Link className="logo" to={HOME_ROUTE}>
             <img src={LOGO_URL} alt={TEXT.appName} />
           </Link>
         )}

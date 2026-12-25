@@ -19,6 +19,7 @@ import {
 } from "./routes.constants.ts";
 import "./fonts/fonts.css";
 import "./styles.css";
+import "./dashboard.css";
 import { TEXT } from "./text.ts";
 
 const router = createBrowserRouter([
