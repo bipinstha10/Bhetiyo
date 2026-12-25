@@ -7,6 +7,7 @@ import {
   type EventPhoto,
 } from "../../api/photos.ts";
 import { Layout } from "../../components/Layout.tsx";
+import { LoadingScreen } from "../../components/LoadingScreen.tsx";
 import { formatDate } from "../../format-date.ts";
 import { EVENTS_ROUTE } from "../../routes.constants.ts";
 import { TEXT } from "../../text.ts";
@@ -99,7 +100,7 @@ export function EventPage() {
   }
 
   return (
-    <Layout>
+    <Layout width="wide" logoRoute={EVENTS_ROUTE}>
       <Link className="back" to={EVENTS_ROUTE}>
         {TEXT.event.back}
       </Link>
@@ -116,30 +117,40 @@ export function EventPage() {
       )}
 
       {!event && !problem && (
-        <p className="lead" role="status">
-          {TEXT.event.loading}
-        </p>
+        <LoadingScreen>
+          <p className="lead">{TEXT.event.loading}</p>
+        </LoadingScreen>
       )}
 
       {event && (
         <>
-          <h1>{event.name}</h1>
-          <p className="lead">{formatDate(event.date)}</p>
-          <EditEvent event={event} onSaved={setEvent} />
-          <PhotoUpload
-            eventId={eventId}
-            onUploaded={addPhoto}
-            onLoggedOut={handleError}
-          />
-          <GuestLink
-            event={event}
-            onReplaced={(guestToken) => setEvent({ ...event, guestToken })}
-          />
-          <EventPhotos
-            eventId={eventId}
-            photos={photos}
-            onDeleted={removePhoto}
-          />
+          <div className="event-header">
+            <div>
+              <h1>{event.name}</h1>
+              <p className="lead">{formatDate(event.date)}</p>
+            </div>
+            <EditEvent event={event} onSaved={setEvent} />
+          </div>
+          <div className="event-layout">
+            <div className="event-upload">
+              <PhotoUpload
+                eventId={eventId}
+                onUploaded={addPhoto}
+                onLoggedOut={handleError}
+              />
+            </div>
+            <GuestLink
+              event={event}
+              onReplaced={(guestToken) => setEvent({ ...event, guestToken })}
+            />
+            <div className="event-photos">
+              <EventPhotos
+                eventId={eventId}
+                photos={photos}
+                onDeleted={removePhoto}
+              />
+            </div>
+          </div>
           <DeleteEvent event={event} />
         </>
       )}

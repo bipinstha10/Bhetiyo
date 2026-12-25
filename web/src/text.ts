@@ -1,11 +1,121 @@
 // All wording lives here, so another language can be added later.
 export const TEXT = {
-  appName: "Vetiyo",
+  appName: "Bhetiyo",
   tryAgain: "Try again",
   somethingWrong: "Something went wrong. Check your connection and try again.",
-  home: {
-    title: "Find yourself in the photos",
-    body: "Open the link or scan the code your photographer shared to see your photos from the event.",
+  menu: {
+    open: "Menu",
+    home: "Home",
+    howItWorks: "How it works",
+    signUp: "Create an account",
+    logIn: "Log in",
+  },
+  footer: {
+    tagline: "Every guest finds their own photos.",
+    navLabel: "Footer",
+    privacy:
+      "Guests agree before any face search. Selfies are never saved, and face data is deleted 30 days after the event.",
+    copyright: (year: number) => `© ${year} Bhetiyo`,
+  },
+  landing: {
+    start: "Create your first event",
+    kinds: "Concerts, conferences, graduations, races, birthdays, weddings and more",
+    guestNote:
+      "Here as a guest? Open the link or scan the QR code your photographer shared.",
+    stepsHeading: "From your camera to their phone",
+    steps: [
+      {
+        title: "Add your photos",
+        body: "Create an event and upload your JPEGs. Bhetiyo finds the faces in the background.",
+      },
+      {
+        title: "Share one link",
+        body: "Send it in the group chat, or print the QR code and put it up at the venue.",
+      },
+      {
+        title: "Guests take a selfie",
+        body: "They see their photos and save the originals. No app to install and no account to make.",
+      },
+    ],
+    endHeading: "Have photos to share?",
+  },
+  howItWorks: {
+    heading: "Follow one event from start to finish",
+    intro: "What you do, what your guests do, and what Bhetiyo does in between.",
+    seeSteps: "See the steps",
+    chapters: [
+      {
+        id: "before",
+        when: "Before",
+        title: "Get ready in a few minutes",
+        steps: [
+          {
+            who: "You",
+            title: "Create the event",
+            body: "Give it a name and a date. That’s all it needs, and you can change both later.",
+          },
+          {
+            who: "You",
+            title: "Put up the QR code",
+            body: "Every event can have its own private link. Print it as a QR code for the venue, or send it to the group chat.",
+          },
+        ],
+      },
+      {
+        id: "photos",
+        when: "Photos",
+        title: "Shoot the way you always do",
+        steps: [
+          {
+            who: "You",
+            title: "Add your photos",
+            body: "Choose a whole batch of JPEGs at once. Add more whenever you like, even while the event is still going.",
+          },
+          {
+            who: "Bhetiyo",
+            title: "Faces are found for you",
+            body: "Each photo is prepared in the background. Nobody has to tag or sort anything.",
+          },
+        ],
+      },
+      {
+        id: "guests",
+        when: "Guests",
+        title: "Everyone finds their own",
+        steps: [
+          {
+            who: "Your guests",
+            title: "Agree, then take a selfie",
+            body: "The link opens in the phone’s browser, with no app and no account. The search starts only after the guest agrees, and the selfie is never saved.",
+          },
+          {
+            who: "Your guests",
+            title: "Keep the photos they’re in",
+            body: "They see their own matches instead of the whole event, and save the originals to their phone.",
+          },
+        ],
+      },
+      {
+        id: "after",
+        when: "After",
+        title: "You stay in charge",
+        steps: [
+          {
+            who: "You",
+            title: "Change your mind any time",
+            body: "Delete a photo, replace the guest link, or remove the whole event with its photos.",
+          },
+          {
+            who: "Bhetiyo",
+            title: "Face data cleans itself up",
+            body: "Guests can search for 30 days after the event date. Then the face data is deleted automatically.",
+          },
+        ],
+      },
+    ],
+    preview: {
+      eventName: "Riverside Music Day",
+    },
   },
   notFound: {
     title: "Page not found",
@@ -23,7 +133,6 @@ export const TEXT = {
     submit: "Log in",
     sending: "Logging in…",
     other: "New here? Create an account",
-    fromHome: "Photographer? Log in",
   },
   signup: {
     heading: "Create your account",
@@ -90,6 +199,7 @@ export const TEXT = {
     qrAlt: "QR code that opens the guest link",
     qrFileName: (eventName: string) => `${eventName} QR code.png`,
     qrFailed: "Could not make the QR code. Refresh the page to try again.",
+    showQr: "QR code",
     saveQr: "Save QR code",
     label: "Link for guests",
     share: "Share link",

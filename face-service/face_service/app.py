@@ -28,7 +28,7 @@ async def _read_image(request: Request) -> bytes:
 
 
 def create_app(analyzer: FaceAnalyzer) -> FastAPI:
-  app = FastAPI(title="Vetiyo face service")
+  app = FastAPI(title="Bhetiyo face service")
 
   @app.get(HEALTH_PATH)
   async def health():

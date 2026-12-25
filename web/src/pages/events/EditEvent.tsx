@@ -46,7 +46,7 @@ export function EditEvent({ event, onSaved }: EditEventProps) {
     return (
       <button
         type="button"
-        className="button-quiet edit-event"
+        className="button-quiet button-small button-inline"
         onClick={() => setEditing(true)}
       >
         {TEXT.event.edit}

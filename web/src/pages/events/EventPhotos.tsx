@@ -67,12 +67,17 @@ function DeleteButton({
     <>
       <button
         type="button"
-        className="button-quiet button-small"
-        aria-label={TEXT.event.deleteLabel(position)}
+        className="tile-delete"
+        aria-label={
+          deleting ? TEXT.event.deleting : TEXT.event.deleteLabel(position)
+        }
+        title={TEXT.event.delete}
         disabled={deleting}
         onClick={handleDelete}
       >
-        {deleting ? TEXT.event.deleting : TEXT.event.delete}
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+        </svg>
       </button>
       {problem && (
         <p className="tile-problem" role="alert">
@@ -103,7 +108,7 @@ export function EventPhotos({ eventId, photos, onDeleted }: EventPhotosProps) {
       </h2>
       <ul className="grid">
         {photos.map((photo, index) => (
-          <li key={photo.id}>
+          <li key={photo.id} className="event-photo">
             <PhotoTile photo={photo} position={index + 1} />
             <DeleteButton
               eventId={eventId}

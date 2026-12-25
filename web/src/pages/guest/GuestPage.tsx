@@ -8,6 +8,7 @@ import {
   type GuestEvent,
 } from "../../api/guest.ts";
 import { Layout } from "../../components/Layout.tsx";
+import { LoadingScreen } from "../../components/LoadingScreen.tsx";
 import { formatDate } from "../../format-date.ts";
 import { shrinkSelfie } from "../../images/shrink-selfie.ts";
 import { TEXT } from "../../text.ts";
@@ -78,9 +79,9 @@ export function GuestPage() {
   if (state.step === "loading") {
     return (
       <Layout>
-        <p className="lead" role="status">
-          {TEXT.guest.loading}
-        </p>
+        <LoadingScreen>
+          <p className="lead">{TEXT.guest.loading}</p>
+        </LoadingScreen>
       </Layout>
     );
   }
@@ -116,11 +117,10 @@ export function GuestPage() {
       )}
 
       {search.step === "searching" && (
-        <div className="searching" role="status">
-          <div className="marigold" aria-hidden="true" />
+        <LoadingScreen>
           <h1>{TEXT.guest.searching}</h1>
           <p className="lead">{TEXT.guest.searchingHint}</p>
-        </div>
+        </LoadingScreen>
       )}
 
       {search.step === "done" && (

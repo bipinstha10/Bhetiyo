@@ -60,53 +60,55 @@ export function AuthPage({ mode }: { mode: keyof typeof MODES }) {
 
   return (
     <Layout>
-      <h1>{text.heading}</h1>
-      <p className="lead">{text.intro}</p>
+      <div className="auth">
+        <h1>{text.heading}</h1>
+        <p className="lead">{text.intro}</p>
 
-      {problem && (
-        <p className="problem" role="alert">
-          {problem}
-        </p>
-      )}
-
-      <form onSubmit={handleSubmit}>
-        <label className="field">
-          <span>{TEXT.auth.email}</span>
-          <input
-            type="email"
-            name="email"
-            autoComplete="username"
-            maxLength={EMAIL_MAX_LENGTH}
-            required
-          />
-        </label>
-
-        <label className="field">
-          <span>{TEXT.auth.password}</span>
-          <input
-            type="password"
-            name="password"
-            autoComplete={passwordHint}
-            minLength={passwordMinLength}
-            aria-describedby={passwordMinLength ? "password-rule" : undefined}
-            required
-          />
-        </label>
-
-        {passwordMinLength && (
-          <p className="note field-note" id="password-rule">
-            {TEXT.auth.passwordRule(passwordMinLength)}
+        {problem && (
+          <p className="problem" role="alert">
+            {problem}
           </p>
         )}
 
-        <button type="submit" className="button" disabled={sending}>
-          {sending ? text.sending : text.submit}
-        </button>
-      </form>
+        <form onSubmit={handleSubmit}>
+          <label className="field">
+            <span>{TEXT.auth.email}</span>
+            <input
+              type="email"
+              name="email"
+              autoComplete="username"
+              maxLength={EMAIL_MAX_LENGTH}
+              required
+            />
+          </label>
 
-      <Link className="button-quiet" to={otherRoute}>
-        {text.other}
-      </Link>
+          <label className="field">
+            <span>{TEXT.auth.password}</span>
+            <input
+              type="password"
+              name="password"
+              autoComplete={passwordHint}
+              minLength={passwordMinLength}
+              aria-describedby={passwordMinLength ? "password-rule" : undefined}
+              required
+            />
+          </label>
+
+          {passwordMinLength && (
+            <p className="note field-note" id="password-rule">
+              {TEXT.auth.passwordRule(passwordMinLength)}
+            </p>
+          )}
+
+          <button type="submit" className="button" disabled={sending}>
+            {sending ? text.sending : text.submit}
+          </button>
+        </form>
+
+        <Link className="button-quiet" to={otherRoute}>
+          {text.other}
+        </Link>
+      </div>
     </Layout>
   );
 }

@@ -8,8 +8,13 @@ import {
   type OwnedEvent,
 } from "../../api/events.ts";
 import { Layout } from "../../components/Layout.tsx";
+import { LoadingScreen } from "../../components/LoadingScreen.tsx";
 import { formatDate } from "../../format-date.ts";
-import { EVENT_ROUTE, LOGIN_ROUTE } from "../../routes.constants.ts";
+import {
+  EVENT_ROUTE,
+  EVENTS_ROUTE,
+  LOGIN_ROUTE,
+} from "../../routes.constants.ts";
 import { TEXT } from "../../text.ts";
 import { EventForm } from "./EventForm.tsx";
 import { useProblem } from "./use-problem.ts";
@@ -72,7 +77,7 @@ export function EventsPage() {
   }
 
   return (
-    <Layout>
+    <Layout logoRoute={EVENTS_ROUTE}>
       <h1>{TEXT.events.heading}</h1>
 
       {problem && (
@@ -82,9 +87,9 @@ export function EventsPage() {
       )}
 
       {!account && !problem && (
-        <p className="lead" role="status">
-          {TEXT.events.loading}
-        </p>
+        <LoadingScreen>
+          <p className="lead">{TEXT.events.loading}</p>
+        </LoadingScreen>
       )}
 
       {!account && problem && (

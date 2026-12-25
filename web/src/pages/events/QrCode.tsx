@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
 import { TEXT } from "../../text.ts";
-import { QR_CODE_PIXELS } from "./events.constants.ts";
+import { useQrCode } from "./use-qr-code.ts";
 
 interface QrCodeProps {
   url: string;
@@ -8,28 +7,7 @@ interface QrCodeProps {
 }
 
 export function QrCode({ url, eventName }: QrCodeProps) {
-  const [image, setImage] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let current = true;
-    setImage(null);
-    setFailed(false);
-
-    // Loaded only here, so guests never download it.
-    import("qrcode")
-      .then(({ default: qrcode }) =>
-        qrcode.toDataURL(url, { width: QR_CODE_PIXELS }),
-      )
-      .then(
-        (created) => current && setImage(created),
-        () => current && setFailed(true),
-      );
-
-    return () => {
-      current = false;
-    };
-  }, [url]);
+  const { image, failed } = useQrCode(url);
 
   if (failed) {
     return <p className="note">{TEXT.guestLink.qrFailed}</p>;

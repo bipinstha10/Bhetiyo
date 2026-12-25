@@ -75,8 +75,6 @@ export function GuestLink({ event, onReplaced }: GuestLinkProps) {
 
       {url ? (
         <>
-          <QrCode url={url} eventName={event.name} />
-
           <label className="field">
             <span>{TEXT.guestLink.label}</span>
             <input
@@ -109,6 +107,10 @@ export function GuestLink({ event, onReplaced }: GuestLinkProps) {
           <span className="visually-hidden" role="status">
             {copyResult}
           </span>
+          <details className="qr-details">
+            <summary>{TEXT.guestLink.showQr}</summary>
+            <QrCode url={url} eventName={event.name} />
+          </details>
           <button
             type="button"
             className="button-quiet"
