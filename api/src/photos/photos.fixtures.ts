@@ -51,6 +51,11 @@ export function createMemoryRepository(stored: StoredPhoto[] = []) {
     async find(id) {
       return photos.get(id) ?? null;
     },
+    async listByEvent(eventId) {
+      return [...photos.values()]
+        .filter((photo) => photo.eventId === eventId)
+        .map(({ id, status }) => ({ id, sizeBytes: TINY_JPEG.length, status }));
+    },
     async listProcessingIds() {
       return [...photos.values()]
         .filter((photo) => photo.status === "processing")

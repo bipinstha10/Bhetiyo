@@ -23,7 +23,7 @@ function buildFailingApp() {
       replaceGuestToken: fail,
       getByGuestToken: fail,
     },
-    photosService: { upload: fail, getFile: fail },
+    photosService: { upload: fail, list: fail, getFile: fail },
     photoLinks: createPhotoLinks("test-secret"),
     searchService: { search: fail },
     healthService: { isHealthy: fail },

@@ -31,6 +31,7 @@ export type UploadResult =
 export interface PhotosRepository {
   create(photo: NewPhoto): Promise<Photo | null>;
   find(id: string): Promise<StoredPhoto | null>;
+  listByEvent(eventId: string): Promise<Photo[]>;
   listProcessingIds(): Promise<string[]>;
   setStatus(id: string, status: PhotoStatus): Promise<void>;
 }

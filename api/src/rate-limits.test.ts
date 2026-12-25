@@ -28,7 +28,7 @@ async function setUp() {
       replaceGuestToken: unused,
       getByGuestToken: nothing,
     },
-    photosService: { upload: unused, getFile: unused },
+    photosService: { upload: unused, list: unused, getFile: unused },
     photoLinks: createPhotoLinks("test-secret"),
     searchService: { search: unused },
     healthService: { isHealthy: async () => true },

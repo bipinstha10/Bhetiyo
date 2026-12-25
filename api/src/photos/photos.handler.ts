@@ -44,6 +44,28 @@ export function createUploadPhotoHandler(service: PhotosService) {
   };
 }
 
+export function createListPhotosHandler(
+  service: Pick<PhotosService, "list">,
+  photoLinks: Pick<PhotoLinks, "create">,
+) {
+  return async (
+    request: FastifyRequest<{ Params: EventParams }>,
+    reply: FastifyReply,
+  ) => {
+    const photos = await service.list(request.params.eventId);
+
+    return reply.code(HTTP_STATUS.ok).send(
+      photos.map((photo) => ({
+        ...photo,
+        previewUrl:
+          photo.status === "ready"
+            ? photoLinks.create(photo.id, "preview")
+            : null,
+      })),
+    );
+  };
+}
+
 export function createGetPhotoFileHandler(
   service: Pick<PhotosService, "getFile">,
   photoLinks: PhotoLinks,

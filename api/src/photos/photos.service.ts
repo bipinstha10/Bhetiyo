@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { isJpeg } from "./jpeg.ts";
 import { originalKey, previewKey } from "./photo-keys.ts";
 import type {
+  Photo,
   PhotoQueue,
   PhotoSize,
   PhotosRepository,
@@ -56,6 +57,10 @@ export function createPhotosService(
           await storage.delete(key);
         }
       }
+    },
+
+    async list(eventId: string): Promise<Photo[]> {
+      return repository.listByEvent(eventId);
     },
 
     async getFile(photoId: string, size: PhotoSize): Promise<Buffer | null> {

@@ -59,6 +59,7 @@ import {
 } from "./photos/photos.constants.ts";
 import {
   createGetPhotoFileHandler,
+  createListPhotosHandler,
   createUploadPhotoHandler,
 } from "./photos/photos.handler.ts";
 import {
@@ -146,6 +147,12 @@ export async function buildApp({
     EVENT_PATH,
     { schema: eventParamsSchema, preHandler: requireUser },
     createGetEventHandler(eventsService),
+  );
+
+  app.get<{ Params: EventParams }>(
+    EVENT_PHOTOS_PATH,
+    { schema: eventParamsSchema, preHandler: [requireUser, requireOwnedEvent] },
+    createListPhotosHandler(photosService, photoLinks),
   );
 
   app.post<{ Params: EventParams }>(

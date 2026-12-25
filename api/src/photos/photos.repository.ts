@@ -1,8 +1,14 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import type { Database } from "../db.ts";
 import { events } from "../events/events.model.ts";
 import type { PhotosRepository } from "./photos.interface.ts";
 import { photos } from "./photos.model.ts";
+
+const photoColumns = {
+  id: photos.id,
+  sizeBytes: photos.sizeBytes,
+  status: photos.status,
+};
 
 export function createPhotosRepository(database: Database): PhotosRepository {
   return {
@@ -11,11 +17,7 @@ export function createPhotosRepository(database: Database): PhotosRepository {
         .insert(photos)
         .values(photo)
         .onConflictDoNothing({ target: [photos.eventId, photos.sha256] })
-        .returning({
-          id: photos.id,
-          sizeBytes: photos.sizeBytes,
-          status: photos.status,
-        });
+        .returning(photoColumns);
 
       return created ?? null;
     },
@@ -34,6 +36,14 @@ export function createPhotosRepository(database: Database): PhotosRepository {
         .limit(1);
 
       return found ?? null;
+    },
+
+    async listByEvent(eventId) {
+      return database
+        .select(photoColumns)
+        .from(photos)
+        .where(eq(photos.eventId, eventId))
+        .orderBy(desc(photos.createdAt), photos.id);
     },
 
     async listProcessingIds() {
