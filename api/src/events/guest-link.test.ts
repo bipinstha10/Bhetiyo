@@ -5,6 +5,7 @@ import { HTTP_STATUS } from "../http.constants.ts";
 import { GUEST_EVENT_PATH } from "./events.constants.ts";
 import { createGetGuestEventHandler } from "./events.handler.ts";
 import type { Event, EventsRepository } from "./events.interface.ts";
+import { createMemoryStorage } from "../photos/photos.fixtures.ts";
 import { createEventsService } from "./events.service.ts";
 
 const OWNER_ID = "owner-1";
@@ -29,10 +30,14 @@ function setUp() {
 
       return true;
     },
+    delete: async () => {},
     findByGuestToken: async (guestToken) =>
       event.guestToken === guestToken ? event : null,
   };
-  const service = createEventsService(repository);
+  const service = createEventsService(
+    repository,
+    createMemoryStorage().storage,
+  );
   const app = Fastify();
   app.get(GUEST_EVENT_PATH, createGetGuestEventHandler(service));
 

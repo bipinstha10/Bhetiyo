@@ -31,10 +31,14 @@ import { createPhotosService } from "./photos/photos.service.ts";
 const healthService = createHealthService(createHealthRepository(db));
 const authService = await createAuthService(createUsersRepository(db));
 const sessionsService = createSessionsService(createSessionsRepository(db));
-const eventsService = createEventsService(createEventsRepository(db));
+const photoStorage = createDiskPhotoStorage(PHOTO_STORAGE_DIR);
+const eventsService = createEventsService(
+  createEventsRepository(db),
+  photoStorage,
+);
 const photosService = createPhotosService(
   createPhotosRepository(db),
-  createDiskPhotoStorage(PHOTO_STORAGE_DIR),
+  photoStorage,
   createPhotoQueue(REDIS),
 );
 

@@ -34,6 +34,13 @@ export function createMemoryStorage() {
     async delete(key) {
       files.delete(key);
     },
+    async deleteFolder(key) {
+      for (const name of [...files.keys()]) {
+        if (name.startsWith(`${key}/`)) {
+          files.delete(name);
+        }
+      }
+    },
   };
 
   return { files, storage };

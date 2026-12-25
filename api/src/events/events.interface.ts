@@ -21,5 +21,6 @@ export interface EventsRepository {
     eventId: string,
     guestToken: string,
   ): Promise<boolean>;
+  delete(ownerId: string, eventId: string): Promise<void>;
   findByGuestToken(guestToken: string): Promise<Event | null>;
 }

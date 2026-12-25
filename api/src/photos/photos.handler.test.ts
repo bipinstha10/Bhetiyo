@@ -41,6 +41,7 @@ function setUp() {
         id === OWNED_EVENT
           ? { id, name: "Test", date: "2027-01-01", guestToken: null }
           : null,
+      delete: unused,
       replaceGuestToken: unused,
       getByGuestToken: unused,
     },

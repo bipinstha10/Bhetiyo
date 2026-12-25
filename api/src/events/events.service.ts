@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { eventFolder } from "../photos/photo-keys.ts";
+import type { PhotoStorage } from "../photos/photos.interface.ts";
 import { GUEST_TOKEN_BYTES } from "./events.constants.ts";
 import type {
   Event,
@@ -6,7 +8,10 @@ import type {
   EventsRepository,
 } from "./events.interface.ts";
 
-export function createEventsService(repository: EventsRepository) {
+export function createEventsService(
+  repository: EventsRepository,
+  storage: Pick<PhotoStorage, "deleteFolder">,
+) {
   return {
     async create(
       ownerId: string,
@@ -35,6 +40,20 @@ export function createEventsService(repository: EventsRepository) {
       );
 
       return replaced ? guestToken : null;
+    },
+
+    async delete(ownerId: string, eventId: string): Promise<boolean> {
+      if (!(await repository.findOwned(ownerId, eventId))) {
+        return false;
+      }
+
+      // Files go first, so if that fails the event is still listed and can be
+      // deleted again. The second pass catches files saved in the meantime.
+      await storage.deleteFolder(eventFolder(eventId));
+      await repository.delete(ownerId, eventId);
+      await storage.deleteFolder(eventFolder(eventId));
+
+      return true;
     },
 
     async getByGuestToken(guestToken: string): Promise<Event | null> {

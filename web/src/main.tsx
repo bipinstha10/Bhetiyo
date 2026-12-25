@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider } from "react-router";
+import { createBrowserRouter, Link, RouterProvider } from "react-router";
 import { AuthPage } from "./pages/auth/AuthPage.tsx";
 import { EventPage } from "./pages/events/EventPage.tsx";
 import { EventsPage } from "./pages/events/EventsPage.tsx";
@@ -18,7 +18,16 @@ import "./styles.css";
 import { TEXT } from "./text.ts";
 
 const router = createBrowserRouter([
-  { path: HOME_ROUTE, element: <MessagePage {...TEXT.home} /> },
+  {
+    path: HOME_ROUTE,
+    element: (
+      <MessagePage {...TEXT.home}>
+        <Link className="button-quiet" to={LOGIN_ROUTE}>
+          {TEXT.login.fromHome}
+        </Link>
+      </MessagePage>
+    ),
+  },
   { path: GUEST_ROUTE, element: <GuestPage /> },
   // Keys keep a problem on one form from showing up on the other.
   { path: LOGIN_ROUTE, element: <AuthPage key="login" mode="login" /> },

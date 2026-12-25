@@ -31,6 +31,12 @@ export function createEvent({ name, date }: EventDetails): Promise<OwnedEvent> {
   });
 }
 
+export function deleteEvent(eventId: string): Promise<void> {
+  return request<void>(`/events/${encodeURIComponent(eventId)}`, {
+    method: "DELETE",
+  });
+}
+
 // Any earlier link to this event stops working.
 export async function replaceGuestLink(eventId: string): Promise<string> {
   const { guestToken } = await request<{ guestToken: string }>(

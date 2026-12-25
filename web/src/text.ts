@@ -23,6 +23,7 @@ export const TEXT = {
     submit: "Log in",
     sending: "Logging in…",
     other: "New here? Create an account",
+    fromHome: "Photographer? Log in",
   },
   signup: {
     heading: "Create your account",
@@ -68,6 +69,10 @@ export const TEXT = {
     delete: "Delete",
     deleting: "Deleting…",
     deleteLabel: (position: number) => `Delete photo ${position}`,
+    deleteEvent: "Delete event",
+    deletingEvent: "Deleting the event…",
+    confirmDeleteEvent: (name: string) =>
+      `Delete “${name}” and all its photos? Face data is deleted too, and the guest link stops working. This can’t be undone.`,
     confirmDelete:
       "Delete this photo? Its face data is deleted too, and guests can no longer find it. This can’t be undone.",
   },

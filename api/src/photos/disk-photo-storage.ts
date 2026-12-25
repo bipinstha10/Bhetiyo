@@ -1,5 +1,5 @@
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import type { PhotoStorage } from "./photos.interface.ts";
 
 export function createDiskPhotoStorage(rootDir: string): PhotoStorage {
@@ -25,6 +25,17 @@ export function createDiskPhotoStorage(rootDir: string): PhotoStorage {
 
     async delete(key) {
       await rm(join(rootDir, key), { force: true });
+    },
+
+    async deleteFolder(key) {
+      const path = resolve(rootDir, key);
+
+      // A wrong key must never delete the photos of every event.
+      if (dirname(path) !== resolve(rootDir)) {
+        throw new Error("Only a folder directly inside the storage can be deleted");
+      }
+
+      await rm(path, { recursive: true, force: true });
     },
   };
 }

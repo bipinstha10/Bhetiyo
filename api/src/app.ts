@@ -35,6 +35,7 @@ import {
 } from "./events/events.constants.ts";
 import {
   createCreateEventHandler,
+  createDeleteEventHandler,
   createGetEventHandler,
   createGetGuestEventHandler,
   createListEventsHandler,
@@ -154,6 +155,12 @@ export async function buildApp({
     EVENT_PATH,
     { schema: eventParamsSchema, preHandler: requireUser },
     createGetEventHandler(eventsService),
+  );
+
+  app.delete<{ Params: EventParams }>(
+    EVENT_PATH,
+    { schema: eventParamsSchema, preHandler: requireUser },
+    createDeleteEventHandler(eventsService),
   );
 
   app.get<{ Params: EventParams }>(

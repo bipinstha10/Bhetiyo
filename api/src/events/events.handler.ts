@@ -45,6 +45,26 @@ export function createGetEventHandler(service: EventsService) {
   };
 }
 
+export function createDeleteEventHandler(
+  service: Pick<EventsService, "delete">,
+) {
+  return async (
+    request: FastifyRequest<{ Params: EventParams }>,
+    reply: FastifyReply,
+  ) => {
+    const user = getCurrentUser(request);
+    const deleted = await service.delete(user.id, request.params.eventId);
+
+    if (!deleted) {
+      return reply
+        .code(HTTP_STATUS.notFound)
+        .send({ message: EVENT_MESSAGE.notFound });
+    }
+
+    return reply.code(HTTP_STATUS.noContent).send();
+  };
+}
+
 export function createReplaceGuestLinkHandler(service: EventsService) {
   return async (
     request: FastifyRequest<{ Params: EventParams }>,

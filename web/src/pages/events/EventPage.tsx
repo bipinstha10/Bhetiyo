@@ -10,6 +10,7 @@ import { Layout } from "../../components/Layout.tsx";
 import { formatDate } from "../../format-date.ts";
 import { EVENTS_ROUTE } from "../../routes.constants.ts";
 import { TEXT } from "../../text.ts";
+import { DeleteEvent } from "./DeleteEvent.tsx";
 import { EventPhotos } from "./EventPhotos.tsx";
 import { PHOTO_REFRESH_MS } from "./events.constants.ts";
 import { GuestLink } from "./GuestLink.tsx";
@@ -137,6 +138,7 @@ export function EventPage() {
             photos={photos}
             onDeleted={removePhoto}
           />
+          <DeleteEvent event={event} />
         </>
       )}
     </Layout>

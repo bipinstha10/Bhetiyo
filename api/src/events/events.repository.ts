@@ -49,6 +49,13 @@ export function createEventsRepository(database: Database): EventsRepository {
       return updated.length > 0;
     },
 
+    // The database deletes the event's photo records and face data along with it.
+    async delete(ownerId, eventId) {
+      await database
+        .delete(events)
+        .where(and(eq(events.id, eventId), eq(events.ownerId, ownerId)));
+    },
+
     async findByGuestToken(guestToken) {
       const [found] = await database
         .select(eventColumns)

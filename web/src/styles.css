@@ -206,6 +206,16 @@ h1:focus {
   margin-top: 0.25rem;
 }
 
+.delete-event {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.button-danger {
+  color: var(--alert);
+}
+
 .photo-count {
   margin: 1.75rem 0 0.75rem;
   font-size: 1.25rem;
